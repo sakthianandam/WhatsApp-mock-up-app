@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:whats_app/constants/Colors.dart';
 import 'package:whats_app/constants/data.dart';
+import '../individual_chat.dart';
 
 //display contact list
 
-Widget buildChatTile(Map<String, dynamic> contact) {
+Widget buildChatTile(BuildContext context, Map<String, dynamic> contact) {
   final bool isOnline = contact['isOnline'] ?? false;
   final int unreadCount = contact['unreadCount'] ?? 0;
 
   return ListTile(
-    contentPadding: const EdgeInsets.symmetric(
-      horizontal: 16,
-      vertical: 6,
-    ),
-
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
     leading: Stack(
       children: [
         Container(
@@ -29,9 +26,7 @@ Widget buildChatTile(Map<String, dynamic> contact) {
           ),
           child: CircleAvatar(
             radius: 26,
-            backgroundImage: NetworkImage(
-              contact['profile'],
-            ),
+            backgroundImage: NetworkImage(contact['profile']),
           ),
         ),
 
@@ -56,13 +51,11 @@ Widget buildChatTile(Map<String, dynamic> contact) {
     ),
 
     title: Text(
-      (contact['name']
-          ?.toString()
-          .trim()
-          .isNotEmpty ?? false)
+      (contact['name']?.toString().trim().isNotEmpty ?? false)
           ? contact['name']
           : contact['number'],
-      style: TextStyle(color: colors.icon_color,
+      style: TextStyle(
+        color: colors.icon_color,
         fontWeight: FontWeight.w600,
         fontSize: 16,
       ),
@@ -74,10 +67,7 @@ Widget buildChatTile(Map<String, dynamic> contact) {
         contact['lastMessage'] ?? '',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          fontSize: 13,
-          color: Colors.grey,
-        ),
+        style: const TextStyle(fontSize: 13, color: Colors.grey),
       ),
     ),
 
@@ -89,9 +79,7 @@ Widget buildChatTile(Map<String, dynamic> contact) {
           contact['time'] ?? '',
           style: TextStyle(
             fontSize: 11,
-            color: unreadCount > 0
-                ? Colors.green
-                : Colors.grey,
+            color: unreadCount > 0 ? Colors.green : Colors.grey,
           ),
         ),
 
@@ -117,17 +105,27 @@ Widget buildChatTile(Map<String, dynamic> contact) {
     ),
 
     onTap: () {
-      // Navigate to chat screen
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => IndividualChat(contact: contact),
+        ),
+      );
     },
   );
 }
 
 //chat tile generator
-Widget chatsec() {
-  return ListView.builder(shrinkWrap: true,
-    itemCount: contacts.length,
+Widget chatsec(List<Map<String, dynamic>> chatContacts) {
+  return ListView.builder(
+    shrinkWrap: true,
+
+    physics: const NeverScrollableScrollPhysics(),
+
+    itemCount: chatContacts.length,
+
     itemBuilder: (context, index) {
-      return buildChatTile(contacts[index]);
+      return buildChatTile(context, chatContacts[index]);
     },
   );
 }
@@ -177,13 +175,16 @@ class _StatusBlockState extends State<StatusBlock> {
             isWatched = true;
           });
         },
-        child: Container(width: 90,
+        child: Container(
+          width: 90,
           height: 150,
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(15),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
             image: DecorationImage(
-                image: NetworkImage(
-                  "https://media.istockphoto.com/id/2193552623/photo/man-silhouette-fog-in-forest.jpg?s=612x612&w=0&k=20&c=REvcjjdlvqTXcz5p9rTd_pQCtfUUnkewAPQRjDJ0TIg=",
-                ), fit: BoxFit.cover
+              image: NetworkImage(
+                "https://media.istockphoto.com/id/2193552623/photo/man-silhouette-fog-in-forest.jpg?s=612x612&w=0&k=20&c=REvcjjdlvqTXcz5p9rTd_pQCtfUUnkewAPQRjDJ0TIg=",
+              ),
+              fit: BoxFit.cover,
             ),
           ),
           child: Column(
@@ -224,24 +225,28 @@ Widget circbutton(IconData icon, String? name, VoidCallback onTap) {
     padding: const EdgeInsets.all(10),
     child: GestureDetector(
       onTap: onTap,
-      child: Container(width: 90,
+      child: Container(
+        width: 90,
         height: 100,
         decoration: BoxDecoration(color: Colors.transparent),
         child: Column(
           children: [
-            Container(width: 50,
-                height: 50,
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle, color: colors.button_color
-                ),
-                child: Center(child: Icon(icon, color: colors.icon_color,),)
+            Container(
+              width: 50,
+              height: 50,
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: colors.button_color,
+              ),
+              child: Center(child: Icon(icon, color: colors.icon_color)),
             ),
             const SizedBox(height: 8),
-            if(name != null)
+            if (name != null)
               Text(
-                name,maxLines: 2,
-                style:TextStyle(color: colors.text_color, fontSize: 13),
+                name,
+                maxLines: 2,
+                style: TextStyle(color: colors.text_color, fontSize: 13),
               ),
           ],
         ),

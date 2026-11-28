@@ -148,7 +148,7 @@ class _CallsState extends State<Calls> {
       ),floatingActionButton: FloatingActionButton(
       onPressed: () {},
       backgroundColor: WhatsAppColors.primaryGreen,
-      child: Icon(Icons.add_call,color:WhatsAppColors.darkChatBg,size: 20,),
+      child: Icon(Icons.add_call,color:colors.bg_color,size: 20,),
     ),
     );
   }

@@ -203,7 +203,9 @@ class _SettingsState extends State<Settings> {
                 icon: Icons.palette_outlined,
                 title: 'Appearance',
                 subtitle: 'chat theme, app icon, app theme',
-                onTap: () {},
+                onTap: () {
+                  showThemeDialog(context);
+                },
               ),
               buildSettingTile(
                 icon: Icons.cell_tower_rounded,

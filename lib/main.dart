@@ -3,6 +3,7 @@ import 'package:whats_app/Calls.dart';
 import 'package:whats_app/Communities.dart';
 import 'package:whats_app/chats.dart';
 import 'package:whats_app/Updates.dart';
+import 'package:whats_app/constants/Colors.dart';
 import 'package:whats_app/router/app%20router.dart';
 
 void main() {
@@ -63,7 +64,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
       bottomNavigationBar: SafeArea(
         child: Container(
-          height: 58,
+          height: 60,
           margin: const EdgeInsets.only(
             left: 5,
             right: 5,
@@ -71,7 +72,7 @@ class _MyHomePageState extends State<MyHomePage> {
           ),
 
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: colors.bg_color,
           ),
 
           child: Row(
@@ -110,7 +111,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? const Color(0xFFD8F5E3)
+                                  ? WhatsAppColors.chatBubble
                                   : Colors.transparent,
 
                               borderRadius: BorderRadius.circular(10),
@@ -119,7 +120,7 @@ class _MyHomePageState extends State<MyHomePage> {
                             child: Icon(
                               icons[index],
                               size: 20,
-                              color: Colors.black87,
+                              color: isSelected?WhatsAppColors.darkTeal:colors.icon_color,
                             ),
                           ),
 
@@ -158,10 +159,10 @@ class _MyHomePageState extends State<MyHomePage> {
                       // Navigation label
                       Text(
                         labels[index],
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: Colors.black,
-                          fontWeight: FontWeight.w500,
+                          color: colors.icon_color,
+                          fontWeight: isSelected?FontWeight.w800:FontWeight.w500,
                         ),
                       ),
                     ],

@@ -176,7 +176,38 @@ class _UpdatesState extends State<Updates> {
             ),
           ],
         ),
-      ),
+      ),floatingActionButton: Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        SizedBox(
+          width: 45,
+          height: 45,
+          child: FloatingActionButton(
+            heroTag: "status edit",
+            backgroundColor: colors.button_color,
+            onPressed: () {},
+            child: Icon(Icons.edit,color: colors.icon_color,),
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 50,
+          width: 50,
+          child: FloatingActionButton(
+            heroTag: 'status',
+            onPressed: () {
+
+            },
+            backgroundColor: WhatsAppColors.primaryGreen,
+            child: Icon(
+              Icons.add_a_photo,
+              color: colors.bg_color,
+              size: 20,
+            ),
+          ),
+        ),
+      ],
+    ),
     );
   }
 

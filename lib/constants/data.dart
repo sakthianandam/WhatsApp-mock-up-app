@@ -11,6 +11,7 @@ ValueNotifier<Map<String, dynamic>>({
   'desc': 'thani can poda vanda vro',
 });
 
+
 List<Map<String, dynamic>> contacts = [
   {
     'name': 'Sankar',
@@ -21,6 +22,21 @@ List<Map<String, dynamic>> contacts = [
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': true,
+    'messages': [{
+      'message': 'Hey bro!',
+      'isMe': false,
+      'time': '09:25 AM',
+      'status': 'received',
+
+    },
+      {
+        'message': 'Vanakkam bro!',
+        'isMe': true,
+        'time': '09:26 AM',
+        'status': 'read',
+      }],
+    'isFavorite': false,
+    'isGroup': false,
   },
   {
     'name': 'Rasapa',
@@ -31,6 +47,9 @@ List<Map<String, dynamic>> contacts = [
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': false,
+    'messages': [],
+    'isFavorite': true,
+    'isGroup': false,
   },
   {
     'name': 'Rajesh',
@@ -41,6 +60,9 @@ List<Map<String, dynamic>> contacts = [
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': false,
+    'messages': [],
+    'isFavorite': true,
+    'isGroup': true,
   },
   {
     'name': '',
@@ -51,6 +73,9 @@ List<Map<String, dynamic>> contacts = [
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': false,
+    'messages': [],
+    'isFavorite': false,
+    'isGroup': true,
   },
   {
     'name': '',
@@ -61,6 +86,9 @@ List<Map<String, dynamic>> contacts = [
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': false,
+    'messages': [],
+    'isFavorite': true,
+    'isGroup': false,
   },
   {
     'name': "aaruchamy",
@@ -71,6 +99,9 @@ List<Map<String, dynamic>> contacts = [
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': true,
+    'messages': [],
+    'isFavorite': false,
+    'isGroup': false,
   },
   {
     'name': 'madasamy',
@@ -81,6 +112,9 @@ List<Map<String, dynamic>> contacts = [
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': true,
+    'messages': [],
+    'isFavorite': false,
+    'isGroup': false,
   },
   {
     'name': 'Harry',
@@ -91,6 +125,9 @@ List<Map<String, dynamic>> contacts = [
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': true,
+    'messages': [],
+    'isFavorite': false,
+    'isGroup': false,
   },
 ];
 
