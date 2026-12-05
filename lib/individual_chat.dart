@@ -54,6 +54,7 @@ class _IndividualChatState extends State<IndividualChat> {
 
     setState(() {
 
+
       messages.add({
         'message': text,
         'isMe': true,
@@ -65,9 +66,16 @@ class _IndividualChatState extends State<IndividualChat> {
       widget.contact['lastMessage'] = text;
       widget.contact['time'] =
           TimeOfDay.now().format(context);
+      int index = contacts.indexWhere(
+            (c) => c['name'] == widget.contact['name'],
+      );
 
+      if (index == -1) {
+        contacts.insert(0, widget.contact);
+      } else {
+        contacts[index] = widget.contact;
+      }
     });
-
     messageController.clear();
 
     scrollToBottom();

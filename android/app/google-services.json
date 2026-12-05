@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "910779676707",
+    "project_id": "first-project-cb857",
+    "storage_bucket": "first-project-cb857.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:910779676707:android:1ef0f95a34f55c3c765996",
+        "android_client_info": {
+          "package_name": "com.example.whats_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCqo5i3h-kSOX94bUq381ZHYRqxRZaKp0o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -49,7 +49,7 @@ class _editProfileState extends State<editProfile> {
           content: TextField(
             controller: controller,
             autofocus: true,
-            maxLines: key == 'desc' ? 3 : 1,
+            maxLines: key == 'desc' ? 2 : 1,
             style: TextStyle(color: colors.icon_color),
             decoration: const InputDecoration(
               enabledBorder: UnderlineInputBorder(

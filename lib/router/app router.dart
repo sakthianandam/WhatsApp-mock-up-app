@@ -1,20 +1,54 @@
-import 'package:whats_app/chats.dart';
-import 'package:whats_app/Updates.dart';
-import 'package:whats_app/Communities.dart';
-import 'package:whats_app/Calls.dart';
-import 'package:whats_app/Select Contact.dart';
-import 'package:whats_app/editProfile.dart';
-import 'package:whats_app/main.dart';
-import 'package:whats_app/router/route%20name,path.dart';
-import 'package:whats_app/settings.dart';
-import 'package:whats_app/Payments.dart';
 
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:whats_app/router/route%20name,path.dart';
+import '../Calls.dart';
+import '../Communities.dart';
+import '../Payments.dart';
+import '../Select Contact.dart';
+import '../Updates.dart';
+import '../callUi.dart';
+import '../chats.dart';
+import '../constants/data.dart';
+import '../editProfile.dart';
+import '../groupCreation.dart';
+import '../homepage.dart';
+import '../individual_chat.dart';
+import '../login.dart';
+import '../newcommunity.dart';
+import '../select call.dart';
+import '../settings.dart';
+import '../subPages.dart';
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: RoutePaths.homepage,
+  initialLocation: RoutePaths.Login,
 
+  refreshListenable: user,
+
+  redirect: (context, state) {
+    final isLoggedIn =
+        user.value['username'] != null &&
+            user.value['username'].toString().isNotEmpty;
+
+    final isLoginPage =
+        state.matchedLocation == RoutePaths.Login;
+
+    if (!isLoggedIn && !isLoginPage) {
+      return RoutePaths.Login;
+    }
+
+    if (isLoggedIn && isLoginPage) {
+      return RoutePaths.homepage;
+    }
+
+    return null;
+  },
   routes: [
+    GoRoute(
+      path: RoutePaths.Login,
+      name: RouteNames.Login,
+      builder: (context, state) => const Login(),
+    ),
     GoRoute(
       path: RoutePaths.homepage,
       name: RouteNames.homepage,
@@ -66,6 +100,73 @@ final GoRouter appRouter = GoRouter(
       path: RoutePaths.editProfile,
       name: RouteNames.editProfile,
       builder: (context, state) => const editProfile(),
-    )
+    ),
+    GoRoute(
+      path: RoutePaths.groupCreation,
+      name: RouteNames.groupCreation,
+      builder: (context, state) => const groupCreation(),
+    ),
+    GoRoute(
+      path: RoutePaths.SelectCall,
+      name: RouteNames.SelectCall,
+      builder: (context, state) => const SelectCall(),
+    ),
+    GoRoute(
+      path: RoutePaths.Callui,
+      name: RouteNames.Callui,
+      builder: (context, state) {
+        final me = CallPerson.fromCurrentUser(user.value);
+        final extra = state.extra;
+
+        if (extra is CallArgs && extra.participants.isNotEmpty) {
+          return Callui(
+            participants: extra.participants,
+            caller: extra.caller,
+            initialVideo: extra.isVideo,
+          );
+        }
+
+        return Callui(participants: [me], caller: me);
+      },
+    ),
+    GoRoute(
+      path: RoutePaths.newCommunity,
+      name: RouteNames.newCommunity,
+      builder: (context, state) => const newCommunity(),
+    ),
+    GoRoute(
+      path: RoutePaths.IndividualChat,
+      name: RouteNames.IndividualChat,
+      builder: (context, state) {
+        final extra = state.extra;
+
+        if (extra is! Map<String, dynamic>) {
+          return const Scaffold(
+            body: Center(child: Text('Invalid contact information')),
+          );
+        }
+
+        return IndividualChat(contact: extra);
+      },
+    ),
+    GoRoute(
+      path: RoutePaths.LinkedDevicesPage,
+      name: RouteNames.LinkedDevicesPage,
+      builder: (context, state) => const LinkedDevicesPage(),
+    ),
+    GoRoute(
+      path: RoutePaths.StatusPrivacyPage,
+      name: RouteNames.StatusPrivacyPage,
+      builder: (context, state) => const StatusPrivacyPage(),
+    ),
   ],
+  errorBuilder: (context, state) {
+    return Scaffold(
+      body: Center(
+        child: Text(
+          'Page not found: ${state.uri}',
+        ),
+      ),
+    );
+  },
 );

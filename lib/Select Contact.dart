@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:whats_app/constants/Colors.dart';
 import 'package:whats_app/constants/widgets.dart';
 import 'package:whats_app/constants/data.dart';
-
+import 'package:whats_app/router/route%20name,path.dart';
 
 class selectContact extends StatefulWidget {
   const selectContact({super.key});
@@ -12,11 +13,10 @@ class selectContact extends StatefulWidget {
 }
 
 class _selectContactState extends State<selectContact> {
-
-  final TextEditingController searchController =
-  TextEditingController();
+  final TextEditingController searchController = TextEditingController();
 
   bool isSearching = false;
+
   List<Map<String, dynamic>> get filteredContacts {
     final query = searchController.text.toLowerCase();
 
@@ -35,96 +35,44 @@ class _selectContactState extends State<selectContact> {
 
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 2),
-      ),
+      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
     );
   }
-
-  Widget actionTile({
-  required IconData icon,
-    required String title,
-    required VoidCallback onTap,
-
-  }) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 8,
-        ),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor:WhatsAppColors.primaryGreen,
-              child: Icon(
-                icon,
-                color: Colors.black,
-                size: 21,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                title,
-                style:TextStyle(color: colors.icon_color,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            if (title=="New contact")
-              const Icon(
-                Icons.qr_code,
-                size: 17,
-                color: Color(0xFF008F72),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
 
   Widget contactTile(Map<String, dynamic> contact) {
     return InkWell(
-      onTap: () {},
+      onTap: () {
+        context.push(RoutePaths.IndividualChat,extra: contact);
+      },
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 6,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         child: Row(
           children: [
-
-            // Profile Picture with Fallback Icon
             CircleAvatar(
               radius: 19,
               backgroundColor: contact['color'],
               child: ClipOval(
-                child: (contact['profile'] != null &&
-                    contact['profile'].toString().isNotEmpty)
+                child:
+                    (contact['profile'] != null &&
+                        contact['profile'].toString().isNotEmpty)
                     ? Image.network(
-                  contact['profile'],
-                  width: 38,
-                  height: 38,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Icon(
-                      contact['icon'] ?? Icons.person,
-                      color: Colors.white,
-                      size: 24,
-                    );
-                  },
-                )
+                        contact['profile'],
+                        width: 38,
+                        height: 38,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Icon(
+                            contact['icon'] ?? Icons.person,
+                            color: Colors.white,
+                            size: 24,
+                          );
+                        },
+                      )
                     : Icon(
-                  contact['icon'] ?? Icons.person,
-                  color: Colors.white,
-                  size: 24,
-                ),
+                        contact['icon'] ?? Icons.person,
+                        color: Colors.white,
+                        size: 24,
+                      ),
               ),
             ),
 
@@ -152,10 +100,7 @@ class _selectContactState extends State<selectContact> {
                     contact['status'],
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: colors.text_color,
-                    ),
+                    style: TextStyle(fontSize: 11, color: colors.text_color),
                   ),
                 ],
               ),
@@ -182,10 +127,11 @@ class _selectContactState extends State<selectContact> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(backgroundColor: colors.bg_color,
+    return Scaffold(
+      backgroundColor: colors.bg_color,
       appBar: AppBar(
         backgroundColor: colors.bg_color,
-        foregroundColor:colors.icon_color,
+        foregroundColor: colors.icon_color,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -195,34 +141,29 @@ class _selectContactState extends State<selectContact> {
         ),
         title: isSearching
             ? TextField(
-          controller: searchController,
-          autofocus: true,
-          style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(
-            hintText: 'Search contacts',
-            hintStyle: TextStyle(color: Colors.white70),
-            border: InputBorder.none,
-          ),
-          onChanged: (_) => setState(() {}),
-        )
+                controller: searchController,
+                autofocus: true,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  hintText: 'Search contacts',
+                  hintStyle: TextStyle(color: Colors.white70),
+                  border: InputBorder.none,
+                ),
+                onChanged: (_) => setState(() {}),
+              )
             : Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Select contact',
-              style: TextStyle(fontSize: 16),
-            ),
-            Text(
-              '${contacts.length} contacts',
-              style: TextStyle(fontSize: 10),
-            ),
-          ],
-        ),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Select contact', style: TextStyle(fontSize: 16)),
+                  Text(
+                    '${contacts.length} contacts',
+                    style: TextStyle(fontSize: 10),
+                  ),
+                ],
+              ),
         actions: [
           IconButton(
-            icon: Icon(
-              isSearching ? Icons.close : Icons.search,
-            ),
+            icon: Icon(isSearching ? Icons.close : Icons.search),
             onPressed: () {
               setState(() {
                 isSearching = !isSearching;
@@ -230,28 +171,42 @@ class _selectContactState extends State<selectContact> {
               });
             },
           ),
-          PopupMenuButton<String>(color: colors.bg_color,
-            onSelected: (value) => showMessage(value),
+          PopupMenuButton<String>(
+            color: colors.bg_color,
+            //onSelected: (value) => context.push(value),
             itemBuilder: (context) => [
               PopupMenuItem(
                 value: '',
-                child: Text('Contact setting',style: TextStyle(color: colors.icon_color),
-              )),
-            PopupMenuItem(
+                child: Text(
+                  'Contact setting',
+                  style: TextStyle(color: colors.icon_color),
+                ),
+              ),
+              PopupMenuItem(
                 value: '',
-                child: Text('Invite a friend',style: TextStyle(color: colors.icon_color)),
+                child: Text(
+                  'Invite a friend',
+                  style: TextStyle(color: colors.icon_color),
+                ),
               ),
               PopupMenuItem(
                 value: 'Refresh contacts',
-                child: Text('Contacts',style: TextStyle(color: colors.icon_color)),
+                child: Text(
+                  'Contacts',
+                  style: TextStyle(color: colors.icon_color),
+                ),
               ),
-               PopupMenuItem(
+              PopupMenuItem(
                 value: 'Settings selected',
-                child: Text('Refresh',style: TextStyle(color: colors.icon_color)),
-              ),PopupMenuItem(
+                child: Text(
+                  'Refresh',
+                  style: TextStyle(color: colors.icon_color),
+                ),
+              ),
+              PopupMenuItem(
                 value: 'help selected',
-                child: Text('Help',style: TextStyle(color: colors.icon_color)),
-              )
+                child: Text('Help', style: TextStyle(color: colors.icon_color)),
+              ),
             ],
           ),
         ],
@@ -266,16 +221,14 @@ class _selectContactState extends State<selectContact> {
                   icon: Icons.group_add,
                   title: 'New group',
                   onTap: () {
-                    showMessage('Create a new group');
+                    context.push(RoutePaths.groupCreation);
                   },
                 ),
 
                 actionTile(
                   icon: Icons.person_add,
                   title: 'New contact',
-                  onTap: () {
-
-                  },
+                  onTap: () {},
                 ),
 
                 actionTile(
@@ -295,16 +248,12 @@ class _selectContactState extends State<selectContact> {
 
                 sectionTitle('Contacts on WhatsApp'),
 
-                ...filteredContacts.map(
-                      (contact) => contactTile(contact),
-                ),
+                ...filteredContacts.map((contact) => contactTile(contact)),
 
                 if (filteredContacts.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(25),
-                    child: Center(
-                      child: Text('No contacts found'),
-                    ),
+                    child: Center(child: Text('No contacts found')),
                   ),
               ],
             ),
@@ -314,4 +263,3 @@ class _selectContactState extends State<selectContact> {
     );
   }
 }
-

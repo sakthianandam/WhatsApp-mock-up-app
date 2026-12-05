@@ -1,20 +1,24 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:whats_app/constants/Colors.dart';
 
+
 final ValueNotifier<Map<String, dynamic>> user =
 ValueNotifier<Map<String, dynamic>>({
-  'username': 'sakthi',
-  'number': '+91 12345 67890',
-  'profile':
-  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwUHYE7vo0WSXXbHCqW3Zj0dfGktM0bhXZS61tTMPpBiq9UfiKrusKLdg&s=10',
+  'username': null,
+  'email': null,
+  'number': null,
+  'profile': '',
   'profileBytes': null,
-  'desc': 'thani can poda vanda vro',
+  'desc': '',
 });
+
 
 
 List<Map<String, dynamic>> contacts = [
   {
-    'name': 'Sankar',
+    'name': 'Sam',
     'number': "+91 00000 11111",
     'status': 'Available',
     'profile': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRv93nbfyGKrWWBKTUYslGHB4tHVwL3CiRpY8uoZEPZBE7qUoQUvId7MP0&s=10",
@@ -39,11 +43,11 @@ List<Map<String, dynamic>> contacts = [
     'isGroup': false,
   },
   {
-    'name': 'Rasapa',
+    'name': 'George',
     'number': "+91 77777 88888",
     'status': 'Hey there! I am using WhatsApp.',
     'profile': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQxHjOep3MivcOcIG0di37bqtS3h0e76qSqyK0CrMDJ2w&s=10",
-    'lastMessage': 'ahn malik toda sa galti hogayi',
+    'lastMessage': '',
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': false,
@@ -52,37 +56,37 @@ List<Map<String, dynamic>> contacts = [
     'isGroup': false,
   },
   {
-    'name': 'Rajesh',
+    'name': 'Raymond',
     'number': "+91 12345 67890",
     'status': '👋',
     'profile': "https://gbaike-image.cdn.bcebos.com/9358d109b3de9c82d1584df861dd970a19d8bc3ee50a/9358d109b3de9c82d1584df861dd970a19d8bc3ee50a_3_4?x-bce-process=image/format,f_auto",
-    'lastMessage': 'ahn kalaila enna saptinga madam..',
+    'lastMessage': 'When do we schedule it ?',
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': false,
     'messages': [],
     'isFavorite': true,
-    'isGroup': true,
+    'isGroup': false,
   },
   {
     'name': '',
     'number': "+91 22222 33333",
     'status': 'Available',
     'profile': "https://brightpfp.com/wp-content/uploads/2026/06/Funny-Profile-Picture-Meme-3.webp",
-    'lastMessage': 'unga card mela irukura 16 digit number sollunga..',
+    'lastMessage': 'Good morning',
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': false,
     'messages': [],
     'isFavorite': false,
-    'isGroup': true,
+    'isGroup': false,
   },
   {
     'name': '',
     'number': "+91 23231 23231",
     'status': 'Hey there! I am using WhatsApp.',
     'profile': "https://aestheticpfps.com/wp-content/uploads/2026/06/Meme-Pfp-Pinterest.jpg",
-    'lastMessage': "go kylie, go kylie, you're doing amazing sweety",
+    'lastMessage': "yes you may proceed",
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': false,
@@ -91,11 +95,11 @@ List<Map<String, dynamic>> contacts = [
     'isGroup': false,
   },
   {
-    'name': "aaruchamy",
+    'name': "Henry",
     'number': "+91 00000 11111",
-    'status': 'fahh....!!!',
+    'status': ':)',
     'profile': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRopmTqvf2AyxqLKMV8Dp1wzBf7VjSxEpQCCoopQ_9yKtrtcgRylBcX-Wg&s=10",
-    'lastMessage': 'say my name',
+    'lastMessage': 'could you send that document.....',
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': true,
@@ -104,11 +108,11 @@ List<Map<String, dynamic>> contacts = [
     'isGroup': false,
   },
   {
-    'name': 'madasamy',
+    'name': 'Ron',
     'number': "+91 00000 11111",
-    'status': 'Thani can poda vanda vro',
+    'status': 'lumos.....',
     'profile': "",
-    'lastMessage': 'samy samy nee yaru nu ennaku theriyum',
+    'lastMessage': 'Good night, see you tomorrow',
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': true,
@@ -130,7 +134,15 @@ List<Map<String, dynamic>> contacts = [
     'isGroup': false,
   },
 ];
+final ValueNotifier<List<Map<String, dynamic>>> contactsNotifier =
+ValueNotifier<List<Map<String, dynamic>>>(contacts);
 
+void addNewGroup(Map<String, dynamic> group) {
+  contacts.insert(0, group);
+
+  contactsNotifier.value =
+  List<Map<String, dynamic>>.from(contacts);
+}
 // Display username
 Widget getUsername({
   TextStyle? style,
@@ -189,4 +201,102 @@ Widget getProfileImage({
       );
     },
   );
+}
+
+List<String> cat = [
+  "All",
+  "Unread",
+  "Favorites",
+  "Groups",
+  "+",
+];
+
+List<Map<String, dynamic>> callHistory = [
+  {
+    'number': '+91 00000 11111',
+    'callType': 'incoming',
+    'isVideo': false,
+    'date': DateTime(2026, 11, 27, 9, 30),
+  },
+  {
+    'number': '+91 77777 88888',
+    'callType': 'outgoing',
+    'isVideo': true,
+    'date': DateTime(2026, 11, 26, 18, 45),
+  },
+  {
+    'number': '+91 12345 67890',
+    'callType': 'missed',
+    'isVideo': false,
+    'date': DateTime(2026, 11, 25, 12, 15),
+  },
+];
+
+class CallPerson {
+  final String id;
+  final String name;
+  final String number;
+  final String status;
+  final String profile;
+  final Uint8List? profileBytes;
+  final bool isCurrentUser;
+
+  const CallPerson({
+    required this.id,
+    required this.name,
+    required this.number,
+    this.status = '',
+    this.profile = '',
+    this.profileBytes,
+    this.isCurrentUser = false,
+  });
+
+  // Shows name if available, otherwise phone number (never blank)
+  String get displayName {
+    final cleanName = name.trim();
+    if (cleanName.isNotEmpty) return cleanName;
+    final cleanNumber = number.trim();
+    return cleanNumber.isNotEmpty ? cleanNumber : 'Unknown';
+  }
+
+  // Builds a CallPerson from a contact map in `contacts`
+  factory CallPerson.fromContactMap(Map<String, dynamic> map, int index) {
+    final rawBytes = map['profileBytes'];
+    return CallPerson(
+      id: 'contact_${index}_${map['number'] ?? ''}',
+      name: (map['name'] ?? '').toString(),
+      number: (map['number'] ?? '').toString(),
+      status: (map['status'] ?? '').toString(),
+      profile: (map['profile'] ?? '').toString(),
+      profileBytes: rawBytes is Uint8List ? rawBytes : null,
+      isCurrentUser: false,
+    );
+  }
+
+  // Builds a CallPerson from your `user` ValueNotifier (replaces "Lorem ipsum")
+  factory CallPerson.fromCurrentUser(Map<String, dynamic> userMap) {
+    final rawBytes = userMap['profileBytes'];
+    final rawName = (userMap['username'] ?? '').toString().trim();
+    return CallPerson(
+      id: 'current_user',
+      name: rawName.isNotEmpty ? '$rawName (You)' : 'You',
+      number: (userMap['number'] ?? '').toString(),
+      status: (userMap['desc'] ?? '').toString(),
+      profile: (userMap['profile'] ?? '').toString(),
+      profileBytes: rawBytes is Uint8List ? rawBytes : null,
+      isCurrentUser: true,
+    );
+  }
+}
+
+class CallArgs {
+  final List<CallPerson> participants;
+  final CallPerson caller;
+  final bool isVideo;
+
+  const CallArgs({
+    required this.participants,
+    required this.caller,
+    this.isVideo = false,
+  });
 }

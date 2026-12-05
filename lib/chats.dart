@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:whats_app/constants/Colors.dart';
 import 'package:whats_app/constants/widgets.dart';
-import 'package:whats_app/settings.dart';
-
 import 'constants/data.dart';
 import 'router/route name,path.dart';
 
@@ -18,7 +16,6 @@ class _ChatsState extends State<Chats> {
   // Category state
   int cat_index = 0;
   String hint = "Ask Meta AI or Search";
-  List<String> cat = ["All", "Unread", "Favorites", "Groups", "+"];
   final TextEditingController searchController = TextEditingController();
 
   String searchQuery = '';
@@ -29,9 +26,11 @@ class _ChatsState extends State<Chats> {
     super.dispose();
   }
 
-  List<Map<String, dynamic>> get filteredContacts {
-    List<Map<String, dynamic>> result = contacts.where((contact) {
-      // Search filter
+  List<Map<String, dynamic>> getFilteredContacts(
+      List<Map<String, dynamic>> sourceContacts,
+      ) {
+    return sourceContacts.where((contact) {
+
       final name = (contact['name'] ?? '').toString().toLowerCase();
       final number = (contact['number'] ?? '').toString().toLowerCase();
       final lastMessage = (contact['lastMessage'] ?? '')
@@ -42,47 +41,42 @@ class _ChatsState extends State<Chats> {
 
       final matchesSearch =
           query.isEmpty ||
-          name.contains(query) ||
-          number.contains(query) ||
-          lastMessage.contains(query);
+              name.contains(query) ||
+              number.contains(query) ||
+              lastMessage.contains(query);
 
-      // Category filter
       bool matchesCategory = true;
 
       switch (cat_index) {
-
-        case 0: // All
+        case 0:
           matchesCategory = true;
           break;
 
-        case 1: // Unread
+        case 1:
           matchesCategory = (contact['unreadCount'] ?? 0) > 0;
           break;
 
-        case 2: // Favorites
+        case 2:
           matchesCategory = contact['isFavorite'] == true;
           break;
 
-        case 3: // Groups
+        case 3:
           matchesCategory = contact['isGroup'] == true;
           break;
 
-        default: // Custom categories
-
+        default:
           if (cat_index < cat.length - 1) {
-            String selectedCategory = cat[cat_index];
+            final selectedCategory = cat[cat_index];
 
             matchesCategory =
                 (contact['customCategories'] as List? ?? [])
                     .contains(selectedCategory);
           }
-
           break;
       }
+
       return matchesSearch && matchesCategory;
     }).toList();
-
-    return result;
   }
 
   @override
@@ -101,49 +95,58 @@ class _ChatsState extends State<Chats> {
               child: searchFormField(),
             ),
             //body
-            Expanded(
-              child: SingleChildScrollView(
+        Expanded(
+          child: ValueListenableBuilder<
+              List<Map<String, dynamic>>>(
+            valueListenable: contactsNotifier,
+            builder: (context, contactList, child) {
+
+              final visibleContacts =
+              getFilteredContacts(contactList);
+
+              return SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 5),
                 child: Column(
                   children: [
                     const SizedBox(height: 15),
+
                     category_sec(),
 
                     const SizedBox(height: 15),
 
-                    filteredContacts.isNotEmpty
-                        ? chatsec(filteredContacts)
+                    visibleContacts.isNotEmpty
+                        ? chatsec(visibleContacts)
                         : Padding(
-                            padding: const EdgeInsets.only(top: 70),
+                      padding: const EdgeInsets.only(top: 70),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.search_off,
+                            size: 55,
+                            color: Colors.grey.shade500,
+                          ),
 
-                            child: Column(
-                              children: [
-                                Icon(
-                                  Icons.search_off,
-                                  size: 55,
-                                  color: Colors.grey.shade500,
-                                ),
+                          const SizedBox(height: 12),
 
-                                const SizedBox(height: 12),
-
-                                Text(
-                                  searchQuery.isNotEmpty
-                                      ? 'No contacts found'
-                                      : 'No ${cat[cat_index].toLowerCase()} chats',
-
-                                  style: TextStyle(
-                                    color: colors.text_color,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
+                          Text(
+                            searchQuery.isNotEmpty
+                                ? 'No contacts found'
+                                : 'No ${cat[cat_index].toLowerCase()} chats',
+                            style: TextStyle(
+                              color: colors.text_color,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
-              ),
-            ),
+              );
+            },
+          ),
+        ),
           ],
         ),
       ),
@@ -204,22 +207,22 @@ class _ChatsState extends State<Chats> {
           Row(
             children: [
               InkWell(
-                onTap: () {},
+                onTap: () {
+                  context.push(RoutePaths.payments);
+                },
+                customBorder: const CircleBorder(),
                 child: Container(
                   width: 20,
-                  height: 20,
+                  height: 22,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: colors.icon_color),
+                    border: Border.all(color: colors.icon_color,width: 2),
                   ),
                   child: Center(
-                    child: Text(
-                      '₹',
-                      style: TextStyle(
-                        color: colors.icon_color,
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    child: Icon(
+                      Icons.currency_rupee,
+                      size: 14,
+                      color: colors.icon_color,
                     ),
                   ),
                 ),
@@ -232,14 +235,14 @@ class _ChatsState extends State<Chats> {
                 onSelected: (value) => context.push(value),
                 itemBuilder: (context) => [
                   PopupMenuItem(
-                    value: RoutePaths.settings,
+                    value: RoutePaths.groupCreation,
                     child: Text(
                       'New group',
                       style: TextStyle(color: colors.icon_color),
                     ),
                   ),
                   PopupMenuItem(
-                    value: RoutePaths.settings,
+                    value: RoutePaths.newCommunity,
                     child: Text(
                       'New community',
                       style: TextStyle(color: colors.icon_color),
@@ -253,7 +256,7 @@ class _ChatsState extends State<Chats> {
                     ),
                   ),
                   PopupMenuItem(
-                    value: RoutePaths.settings,
+                    value: RoutePaths.LinkedDevicesPage,
                     child: Text(
                       'Linked devices',
                       style: TextStyle(color: colors.icon_color),
@@ -267,7 +270,7 @@ class _ChatsState extends State<Chats> {
                     ),
                   ),
                   PopupMenuItem(
-                    value: RoutePaths.settings,
+                    value: RoutePaths.payments,
                     child: Text(
                       'Payments',
                       style: TextStyle(color: colors.icon_color),
@@ -334,7 +337,7 @@ class _ChatsState extends State<Chats> {
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
 
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(20),
           borderSide: BorderSide.none,
         ),
       ),
@@ -434,34 +437,50 @@ class _ChatsState extends State<Chats> {
       builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: colors.bg_color,
+
           title: Text(
             "New category",
             style: TextStyle(color: colors.text_color),
           ),
-          content: TextField(style: TextStyle(color: colors.icon_color),
+
+          content: TextField(
+            style: TextStyle(color: colors.icon_color),
             controller: controller,
             autofocus: true,
-            decoration: const InputDecoration(hintText: "Category name"),
+            decoration: const InputDecoration(
+              hintText: "Category name",
+            ),
           ),
+
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
-                controller.dispose();
               },
               child: const Text("Cancel"),
             ),
+
             TextButton(
               onPressed: () {
-                String name = controller.text.trim();
+                final name = controller.text.trim();
 
                 if (name.isEmpty) return;
 
-                bool exists = cat
+                final exists = cat
                     .where((item) => item != "+")
-                    .any((item) => item.toLowerCase() == name.toLowerCase());
+                    .any(
+                      (item) =>
+                  item.toLowerCase() == name.toLowerCase(),
+                );
 
-                if (exists) return;
+                if (exists) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Category already exists"),
+                    ),
+                  );
+                  return;
+                }
 
                 setState(() {
                   cat.insert(cat.length - 1, name);
@@ -470,8 +489,8 @@ class _ChatsState extends State<Chats> {
                 });
 
                 Navigator.pop(dialogContext);
-                controller.dispose();
               },
+
               child: const Text(
                 "Create",
                 style: TextStyle(color: Colors.green),
@@ -480,6 +499,56 @@ class _ChatsState extends State<Chats> {
           ],
         );
       },
+    ).then((_) {
+      controller.dispose();
+    });
+  }}
+
+class CategoryDialog extends StatefulWidget {
+  const CategoryDialog({super.key});
+
+  @override
+  State<CategoryDialog> createState() => _CategoryDialogState();
+}
+
+class _CategoryDialogState extends State<CategoryDialog> {
+  final TextEditingController controller = TextEditingController();
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text("New category"),
+
+      content: TextField(
+        controller: controller,
+        autofocus: true,
+        decoration: const InputDecoration(
+          hintText: "Category name",
+        ),
+      ),
+
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text("Cancel"),
+        ),
+
+        TextButton(
+          onPressed: () {
+            Navigator.pop(
+              context,
+              controller.text.trim(),
+            );
+          },
+          child: const Text("Create"),
+        ),
+      ],
     );
   }
 }

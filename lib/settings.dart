@@ -272,13 +272,15 @@ class _SettingsState extends State<Settings> {
                 onTap: () {},
               ),
               buildSectionTitle("Also from Meta"),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  circbutton(Icons.camera_alt_outlined, "Instagram", () {}),
-                  circbutton(Icons.facebook_outlined, "facebook", () {}),
-                  circbutton(Icons.loop, "Threads", () {}),
-                ],
+              SingleChildScrollView(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    circbutton(Icons.camera_alt_outlined, "Instagram", () {}),
+                    circbutton(Icons.facebook_outlined, "facebook", () {}),
+                    circbutton(Icons.loop, "Threads", () {}),
+                  ],
+                ),scrollDirection: Axis.horizontal,
               ),
             ]),
           ),
@@ -350,30 +352,32 @@ class _SettingsState extends State<Settings> {
   }
 
   Widget buildProfileHeader() {
-    return Stack(
-      alignment: Alignment.center,
-      clipBehavior: Clip.none,
-      children: [
-        getProfileImage(radius: 58),
-        Positioned(
-          top: 15,
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-            decoration: BoxDecoration(
-              color: colors.form_color,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: getDescription(
-              style: TextStyle(color: colors.icon_color, fontSize: 11),
+    return GestureDetector(onTap: () => context.push(RoutePaths.editProfile),
+      child: Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          getProfileImage(radius: 58),
+          Positioned(
+            top: 15,
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+              decoration: BoxDecoration(
+                color: colors.form_color,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: getDescription(
+                style: TextStyle(color: colors.icon_color, fontSize: 11),
+              ),
             ),
           ),
-        ),
-        Positioned(
-          top: 45,
-          left: center - 20,
-          child: CircleAvatar(backgroundColor: colors.form_color, radius: 4),
-        ),
-      ],
+          Positioned(
+            top: 45,
+            left: center - 20,
+            child: CircleAvatar(backgroundColor: colors.form_color, radius: 4),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:whats_app/constants/Colors.dart';
 import 'package:whats_app/constants/data.dart';
+
 import '../individual_chat.dart';
+import '../router/route name,path.dart';
 
 //display contact list
 
 Widget buildChatTile(BuildContext context, Map<String, dynamic> contact) {
-  final bool isOnline = contact['isOnline'] ?? false;
+  //final bool isOnline = contact['isOnline'] ?? false;
   final int unreadCount = contact['unreadCount'] ?? 0;
 
   return ListTile(
@@ -26,7 +29,17 @@ Widget buildChatTile(BuildContext context, Map<String, dynamic> contact) {
           ),
           child: CircleAvatar(
             radius: 26,
-            backgroundImage: NetworkImage(contact['profile']),
+            backgroundColor: colors.button_color,
+            backgroundImage: contact['profileBytes'] != null
+                ? MemoryImage(contact['profileBytes'])
+                : (contact['profile']?.toString().isNotEmpty == true
+                      ? NetworkImage(contact['profile'])
+                      : null),
+            child:
+                contact['profileBytes'] == null &&
+                    contact['profile']?.toString().isNotEmpty != true
+                ? const Icon(Icons.group)
+                : null,
           ),
         ),
 
@@ -55,6 +68,7 @@ Widget buildChatTile(BuildContext context, Map<String, dynamic> contact) {
           ? contact['name']
           : contact['number'],
       style: TextStyle(
+        overflow: TextOverflow.ellipsis,
         color: colors.icon_color,
         fontWeight: FontWeight.w600,
         fontSize: 16,
@@ -119,11 +133,8 @@ Widget buildChatTile(BuildContext context, Map<String, dynamic> contact) {
 Widget chatsec(List<Map<String, dynamic>> chatContacts) {
   return ListView.builder(
     shrinkWrap: true,
-
     physics: const NeverScrollableScrollPhysics(),
-
     itemCount: chatContacts.length,
-
     itemBuilder: (context, index) {
       return buildChatTile(context, chatContacts[index]);
     },
@@ -251,6 +262,213 @@ Widget circbutton(IconData icon, String? name, VoidCallback onTap) {
           ],
         ),
       ),
+    ),
+  );
+}
+
+//to retrieve contact info using phone no
+Map<String, dynamic>? getCallContact(Map<String, dynamic> call) {
+  try {
+    return contacts.firstWhere(
+      (contact) => contact['number'] == call['number'],
+    );
+  } catch (e) {
+    return null;
+  }
+}
+
+Widget callTile(BuildContext context, Map<String, dynamic> call) {
+  final contact = getCallContact(call);
+
+  final name = contact != null && contact['name'].toString().trim().isNotEmpty
+      ? contact['name']
+      : call['number'];
+
+  final profile = contact?['profile']?.toString() ?? '';
+  final profileBytes = contact?['profileBytes'];
+
+  final callType = call['callType'];
+
+  final date = call['date'] as DateTime;
+
+  final formattedDate =
+      '${date.day} ${date.month}, ${date.hour}:${date.minute.toString().padLeft(2, '0')} ${date.hour >= 12 ? 'pm' : 'am'}';
+
+  return ListTile(
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+
+    leading: CircleAvatar(
+      radius: 26,
+      backgroundColor: colors.button_color,
+      backgroundImage: profileBytes != null
+          ? MemoryImage(profileBytes)
+          : profile.isNotEmpty
+          ? NetworkImage(profile)
+          : null,
+      child: profileBytes == null && profile.isEmpty
+          ? const Icon(Icons.person)
+          : null,
+    ),
+
+    title: Text(
+      name,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: colors.icon_color,
+        fontWeight: FontWeight.w600,
+        fontSize: 16,
+      ),
+    ),
+
+    subtitle: Row(
+      children: [
+        Icon(
+          callType == 'incoming'
+              ? Icons.call_received
+              : callType == 'outgoing'
+              ? Icons.call_made
+              : Icons.call_missed,
+          size: 16,
+          color: callType == 'missed'
+              ? Colors.red
+              : WhatsAppColors.greyTextAndTicks,
+        ),
+
+        const SizedBox(width: 5),
+
+        Expanded(
+          child: Text(
+            formattedDate,
+            style: TextStyle(
+              color: WhatsAppColors.greyTextAndTicks,
+              fontSize: 12,
+            ),
+          ),
+        ),
+      ],
+    ),
+
+    trailing: IconButton(
+      icon: Icon(
+        call['isVideo'] == true ? Icons.videocam_outlined : Icons.call_outlined,
+        color: colors.icon_color,
+      ),
+      onPressed: () {
+        final number = (call['number'] ?? '').toString().trim();
+        final idx = contacts.indexWhere(
+          (c) => (c['number'] ?? '').toString().trim() == number,
+        );
+
+        final person = idx != -1
+            ? CallPerson.fromContactMap(contacts[idx], idx)
+            : CallPerson(id: 'call_$number', name: '', number: number);
+
+        context.push(
+          RoutePaths.Callui,
+          extra: CallArgs(
+            participants: [person],
+            caller: CallPerson.fromCurrentUser(user.value),
+            isVideo: call['isVideo'] == true,
+          ),
+        );
+      },
+    ),
+
+    onTap: () {
+      // Open call details here
+    },
+  );
+}
+
+Widget callSec(String _searchQuery) {
+  final filteredCalls = callHistory.where((call) {
+    final query = _searchQuery.toLowerCase().trim();
+
+    if (query.isEmpty) return true;
+
+    final contact = getCallContact(call);
+
+    final name = (contact?['name'] ?? '').toString().toLowerCase();
+    final number = (call['number'] ?? '').toString().toLowerCase();
+
+    return name.contains(query) || number.contains(query);
+  }).toList();
+
+  if (filteredCalls.isEmpty) {
+    return Center(
+      child: Text(
+        'No recent calls',
+        style: TextStyle(color: colors.text_color),
+      ),
+    );
+  }
+
+  return ListView.builder(
+    itemCount: filteredCalls.length,
+    itemBuilder: (context, index) {
+      return callTile(context, filteredCalls[index]);
+    },
+  );
+}
+
+Widget actionTile({
+  required IconData icon,
+  required String title,
+  required VoidCallback onTap,
+}) {
+  return InkWell(
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: WhatsAppColors.primaryGreen,
+            child: Icon(icon, color: Colors.black, size: 21),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                color: colors.icon_color,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          if (title == "New contact")
+            const Icon(Icons.qr_code, size: 17, color: Color(0xFF008F72)),
+        ],
+      ),
+    ),
+  );
+}
+
+Widget call_block(String name) {
+  return Container(
+    child: Column(
+      children: [
+        Center(
+          child: Column(
+            children: [
+              Stack(
+                children: [
+                  CircleAvatar(backgroundColor: Colors.lightGreenAccent),
+                  Align(
+                    alignment: AlignmentGeometry.center,
+                    child: Icon(
+                      Icons.multitrack_audio,
+                      color: colors.icon_color,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
     ),
   );
 }

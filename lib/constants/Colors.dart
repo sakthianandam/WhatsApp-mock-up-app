@@ -1,15 +1,34 @@
 import 'package:flutter/material.dart';
-bool dark_mode=true;
-class colors{
-  static Color text_color=dark_mode?WhatsAppColors.greyTextAndTicks:Colors.black;
-  static Color icon_color=dark_mode?Colors.white:Colors.black;
-  static Color bg_color=dark_mode?Colors.black:Colors.white;
-  static Color form_color=dark_mode?WhatsAppColors.darkSurfaceGrey:Colors.white;
-  static Color button_color=dark_mode?WhatsAppColors.darkSurfaceGrey:WhatsAppColors.lightChatBg;
-  static Color heading_color=dark_mode?WhatsAppColors.lightSurfaceGrey:Colors.black;
 
+import 'package:flutter/material.dart';
 
+class AppTheme {
+  static ValueNotifier<bool> isDark =
+  ValueNotifier<bool>(true);
 }
+
+class colors {
+  static bool get darkMode => AppTheme.isDark.value;
+
+  static Color get text_color =>
+      darkMode ? WhatsAppColors.greyTextAndTicks : Colors.black;
+
+  static Color get icon_color =>
+      darkMode ? Colors.white : Colors.black;
+
+  static Color get bg_color =>
+      darkMode ? Colors.black : Colors.white;
+
+  static Color get form_color =>
+      darkMode ? WhatsAppColors.darkSurfaceGrey : Colors.white;
+
+  static Color get button_color =>
+      darkMode ? WhatsAppColors.darkSurfaceGrey : WhatsAppColors.lightChatBg;
+
+  static Color get heading_color =>
+      darkMode ? WhatsAppColors.lightSurfaceGrey : Colors.black;
+}
+
 class WhatsAppColors {
   static const Color primaryGreen = Color(0xFF25D366);
   static const Color darkTeal = Color(0xFF075E54);
@@ -65,11 +84,11 @@ Future<void> showThemeDialog(BuildContext context) async {
                 const SizedBox(width: 12),
 
                 GestureDetector(
-                  onTap: () {
-                    setDialogState(() {
-                      dark_mode = !dark_mode;
-                    });
-                  },
+                    onTap: () {
+                      setDialogState(() {
+                        AppTheme.isDark.value = !AppTheme.isDark.value;
+                      });
+                    },
 
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 250),
@@ -79,7 +98,7 @@ Future<void> showThemeDialog(BuildContext context) async {
                     padding: const EdgeInsets.all(3),
 
                     decoration: BoxDecoration(
-                      color: dark_mode
+                      color: colors.darkMode
                           ? Colors.blueGrey.shade800
                           : Colors.orange.shade100,
 
@@ -89,7 +108,7 @@ Future<void> showThemeDialog(BuildContext context) async {
                     child: AnimatedAlign(
                       duration: const Duration(milliseconds: 250),
 
-                      alignment: dark_mode
+                      alignment: colors.darkMode
                           ? Alignment.centerRight
                           : Alignment.centerLeft,
 
@@ -103,13 +122,13 @@ Future<void> showThemeDialog(BuildContext context) async {
                         ),
 
                         child: Icon(
-                          dark_mode
+                          colors.darkMode
                               ? Icons.nightlight_round
                               : Icons.wb_sunny_rounded,
 
                           size: 18,
 
-                          color: dark_mode
+                          color: colors.darkMode
                               ? Colors.indigo
                               : Colors.orange,
                         ),
