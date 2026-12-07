@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:whats_app/router/route%20name,path.dart';
+
 import '../Calls.dart';
 import '../Communities.dart';
 import '../Payments.dart';
@@ -14,6 +14,7 @@ import '../editProfile.dart';
 import '../groupCreation.dart';
 import '../homepage.dart';
 import '../individual_chat.dart';
+import '../introductionPage.dart';
 import '../login.dart';
 import '../newcommunity.dart';
 import '../select call.dart';
@@ -21,29 +22,35 @@ import '../settings.dart';
 import '../subPages.dart';
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: RoutePaths.Login,
+  initialLocation: RoutePaths.WelcomeScreen,
 
   refreshListenable: user,
 
   redirect: (context, state) {
     final isLoggedIn =
-        user.value['username'] != null &&
-            user.value['username'].toString().isNotEmpty;
+        user.value['number'] != null &&
+        user.value['number'].toString().isNotEmpty;
 
-    final isLoginPage =
-        state.matchedLocation == RoutePaths.Login;
+    final isIntroPage = state.matchedLocation == RoutePaths.WelcomeScreen;
 
-    if (!isLoggedIn && !isLoginPage) {
-      return RoutePaths.Login;
+    final isLoginPage = state.matchedLocation == RoutePaths.Login;
+
+    if (!isLoggedIn && !isIntroPage && !isLoginPage) {
+      return RoutePaths.WelcomeScreen;
     }
 
-    if (isLoggedIn && isLoginPage) {
+    if (isLoggedIn && (isIntroPage || isLoginPage)) {
       return RoutePaths.homepage;
     }
 
     return null;
   },
   routes: [
+    GoRoute(
+      path: RoutePaths.WelcomeScreen,
+      name: RouteNames.WelcomeScreen,
+      builder: (context, state) => const WelcomeScreen(),
+    ),
     GoRoute(
       path: RoutePaths.Login,
       name: RouteNames.Login,
@@ -161,12 +168,6 @@ final GoRouter appRouter = GoRouter(
     ),
   ],
   errorBuilder: (context, state) {
-    return Scaffold(
-      body: Center(
-        child: Text(
-          'Page not found: ${state.uri}',
-        ),
-      ),
-    );
+    return Scaffold(body: Center(child: Text('Page not found: ${state.uri}')));
   },
 );

@@ -69,6 +69,7 @@ flutter:
      - assets/icons/community.png
      - assets/icons/Online transactions-amico.svg
      - assets/icons/linkedDevice.png
+     - assets/icons/whatsapp_illustration.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

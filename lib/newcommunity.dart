@@ -25,26 +25,26 @@ class newCommunity extends StatelessWidget {
             child: Column(
               children: [
                 Image(
-                  image: AssetImage('assets/icons/community.png'),
-                  height: 300,
-                  width: 300,
+                  image: AssetImage('assets/icons/community.png'),fit: BoxFit.contain,
+                  height: 200,
+                  width: 200,
                 ),
                 Text(
                   'Create a new \n community',
                   style: TextStyle(
                     color: colors.icon_color,
                     fontWeight: FontWeight.w800,
-                    fontSize: 30,
+                    fontSize: 22,
                   ),
-                ),
+                ),SizedBox(height: 10,),
                 Text(
-                  'Bring together a \n neighbourhood, school or \n more. Create topic-based \n groups for members, and \n easily send them admin\n announcements.',
+                  'Bring together a \nneighbourhood, school or \nmore. Create topic-based \ngroups for members, and \neasily send them admin\nannouncements.',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 15,
                     color: WhatsAppColors.greyTextAndTicks,
                     fontWeight: FontWeight.bold,
-                  ),
-                ),
+                  ),textAlign: TextAlign.center,
+                ),SizedBox(height: 10,),
                 GestureDetector(
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
@@ -56,7 +56,7 @@ class newCommunity extends StatelessWidget {
                             style: TextStyle(
                               color: WhatsAppColors.primaryGreen,
                               fontWeight: FontWeight.w800,
-                              fontSize: 18,
+                              fontSize: 15
                             ),
                           ),
                           Text(
@@ -64,7 +64,7 @@ class newCommunity extends StatelessWidget {
                             style: TextStyle(
                               color: WhatsAppColors.primaryGreen,
                               fontWeight: FontWeight.w800,
-                              fontSize: 18,
+                              fontSize: 15,
                             ),
                           ),
                         ],
@@ -76,7 +76,7 @@ class newCommunity extends StatelessWidget {
                     ],
                   ),
                   onTap: () {},
-                ),
+                ),SizedBox(height: 10,),
               ],
             ),
           ),
@@ -187,8 +187,8 @@ class _communityFormState extends State<communityForm> {
                         clipBehavior: Clip.none,
                         children: [
                           Container(
-                            height: 196,
-                            width: 196,
+                            height: 120,
+                            width: 120,
                             decoration: BoxDecoration(
                               color: Colors.grey.shade400,
                               borderRadius: BorderRadius.circular(40),
@@ -202,7 +202,7 @@ class _communityFormState extends State<communityForm> {
                                     )
                                   : const Icon(
                                       Icons.people_rounded,
-                                      size: 110,
+                                      size: 70,
                                       color: Colors.white,
                                     ),
                             ),
@@ -212,10 +212,10 @@ class _communityFormState extends State<communityForm> {
                             right: -10,
                             bottom: -8,
                             child: CircleAvatar(
-                              radius: 30,
-                              backgroundColor: Colors.white,
+                              radius: 25,
+                              backgroundColor: colors.bg_color,
                               child: CircleAvatar(
-                                radius: 25,
+                                radius: 20,
                                 backgroundColor: WhatsAppColors.primaryGreen,
                                 child: IconButton(
                                   onPressed: pickCommunityImage,
@@ -236,7 +236,7 @@ class _communityFormState extends State<communityForm> {
                         'Change photo',
                         style: TextStyle(
                           color: Colors.grey,
-                          fontSize: 20,
+                          fontSize: 15,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -244,11 +244,11 @@ class _communityFormState extends State<communityForm> {
                   ),
                 ),
 
-                const SizedBox(height: 90),
+                const SizedBox(height: 30),
 
                 // Community name
                 TextFormField(
-                  maxLength: 100,controller: groupNameController,
+                  maxLength: 50,controller: groupNameController,
                   decoration: InputDecoration(
                     labelText: 'Community name',
                     floatingLabelBehavior: FloatingLabelBehavior.auto,
@@ -276,10 +276,10 @@ class _communityFormState extends State<communityForm> {
                   },
                 ),
 
-                const SizedBox(height: 30),
+                const SizedBox(height: 20),
 
                 // Description
-                TextFormField(maxLength: 200,
+                TextFormField(maxLength: 100,
                   maxLines: 6,controller: descriptionController,
                   decoration: InputDecoration(
                     labelText: 'Description',

@@ -1,6 +1,7 @@
 import 'package:whats_app/groupCreation.dart';
 
 class RoutePaths {
+  static const WelcomeScreen = '/WelcomeScreen';
   static const Login = '/Login';
   static const homepage = '/homepage';
   static const chat = '/chats';
@@ -23,7 +24,8 @@ class RoutePaths {
 }
 
 class RouteNames {
-  static const Login = '/Login';
+  static const WelcomeScreen = 'WelcomeScreen';
+  static const Login = 'Login';
   static const homepage = 'homepage';
   static const chat = 'chat';
   static const updates = 'updates';
