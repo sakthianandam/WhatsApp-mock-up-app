@@ -4,6 +4,7 @@ import 'package:whats_app/router/route%20name,path.dart';
 
 import '../Calls.dart';
 import '../Communities.dart';
+import '../Events.dart';
 import '../Payments.dart';
 import '../Select Contact.dart';
 import '../Updates.dart';
@@ -166,6 +167,11 @@ final GoRouter appRouter = GoRouter(
       name: RouteNames.StatusPrivacyPage,
       builder: (context, state) => const StatusPrivacyPage(),
     ),
+    GoRoute(
+      path: RoutePaths.Events,
+      name: RouteNames.Events,
+      builder: (context, state) => const Events(),
+    )
   ],
   errorBuilder: (context, state) {
     return Scaffold(body: Center(child: Text('Page not found: ${state.uri}')));

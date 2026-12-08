@@ -222,61 +222,61 @@ class _IndividualChatState extends State<IndividualChat> {
         ],
       ),
 
-      body: Column(
-        children: [
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Messages
+            Expanded(
+              child: Container(
+                width: double.infinity,
 
-          // Messages
-          Expanded(
-            child: Container(
-              width: double.infinity,
+                decoration: BoxDecoration(
+                  color: colors.bg_color,
+                ),
 
-              decoration: BoxDecoration(
-                color: colors.bg_color,
-              ),
+                child: messages.isEmpty
+                    ? Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(15),
 
-              child: messages.isEmpty
-                  ? Center(
-                child: Container(
-                  padding: const EdgeInsets.all(15),
+                    decoration: BoxDecoration(
+                      color: colors.form_color,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
 
-                  decoration: BoxDecoration(
-                    color: colors.form_color,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-
-                  child: const Text(
-                    'No messages yet.\nStart a conversation!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 13,
+                    child: const Text(
+                      'No messages yet.\nStart a conversation!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
+                )
+
+                    : ListView.builder(
+                  controller: scrollController,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 15,
+                  ),
+
+                  itemCount: messages.length,
+
+                  itemBuilder: (context, index) {
+
+                    final message = messages[index];
+
+                    return messageBubble(message);
+                  },
                 ),
-              )
-
-                  : ListView.builder(
-                controller: scrollController,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 15,
-                ),
-
-                itemCount: messages.length,
-
-                itemBuilder: (context, index) {
-
-                  final message = messages[index];
-
-                  return messageBubble(message);
-                },
               ),
             ),
-          ),
-
-          // Message input
-          messageInput(),
-        ],
+            // Message input
+            messageInput(),
+          ],
+        ),
       ),
     );
   }
@@ -308,11 +308,11 @@ class _IndividualChatState extends State<IndividualChat> {
               ?WhatsAppColors.darkTeal : colors.form_color,
 
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(12),
-            topRight: const Radius.circular(12),
+            topLeft: const Radius.circular(15),
+            topRight: const Radius.circular(15),
 
-            bottomLeft: Radius.circular(isMe ? 12 : 0),
-            bottomRight: Radius.circular(isMe ? 0 : 12),
+            bottomLeft: Radius.circular(isMe ? 15 : 0),
+            bottomRight: Radius.circular(isMe ? 0 : 15),
           ),
         ),
 
@@ -370,99 +370,98 @@ class _IndividualChatState extends State<IndividualChat> {
 
   // Input field
   Widget messageInput() {
-
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 6,
-          vertical: 6,
-        ),
-
-        child: Row(
-          children: [
-
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                ),
-
-                decoration: BoxDecoration(
-                  color: colors.form_color,
-                  borderRadius: BorderRadius.circular(28),
-                ),
-
-                child: Row(
-                  children: [
-
-                    IconButton(
-                      onPressed: () {},
-                      icon: const Icon(
-                        Icons.emoji_emotions_outlined,
-                        color: Colors.grey,
-                      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 6,
+        vertical: 6,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end, // Keeps send button at bottom when text wraps
+        children: [
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 2,
+              ),
+              decoration: BoxDecoration(
+                color: colors.form_color,
+                borderRadius: BorderRadius.circular(28),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  IconButton(
+                    onPressed: () {},
+                    constraints: const BoxConstraints(), // Removes default 48x48 minimum size
+                    padding: const EdgeInsets.all(8),
+                    icon: const Icon(
+                      Icons.emoji_emotions_outlined,
+                      color: Colors.grey,
                     ),
+                  ),
 
-                    Expanded(
-                      child: TextField(
-                        controller: messageController,
-                        minLines: 1,
-                        maxLines: 5,
-
-                        style: TextStyle(
-                          color: colors.icon_color,
+                  Expanded(
+                    child: TextField(
+                      controller: messageController,
+                      minLines: 1,
+                      maxLines: 4,
+                      style: TextStyle(
+                        color: colors.icon_color,
+                      ),
+                      decoration: const InputDecoration(
+                        hintText: 'Message',
+                        hintStyle: TextStyle(color: Colors.grey),
+                        border: InputBorder.none,
+                        isDense: true, // Reduces internal vertical padding
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 10,
                         ),
-
-                        decoration: const InputDecoration(
-                          hintText: 'Message',
-                          hintStyle: TextStyle(
-                            color: Colors.grey,
-                          ),
-                          border: InputBorder.none,
-                        ),
-
-                        onSubmitted: (_) => sendMessage(),
                       ),
+                      onSubmitted: (_) => sendMessage(),
                     ),
+                  ),
 
-                    IconButton(
-                      onPressed: () {},
-                      icon: const Icon(
-                        Icons.attach_file,
-                        color: Colors.grey,
-                      ),
+                  IconButton(
+                    onPressed: () {},
+                    constraints: const BoxConstraints(),
+                    padding: const EdgeInsets.all(8),
+                    icon: const Icon(
+                      Icons.attach_file,
+                      color: Colors.grey,
                     ),
+                  ),
 
-                    IconButton(
-                      onPressed: () {},
-                      icon: const Icon(
-                        Icons.camera_alt_outlined,
-                        color: Colors.grey,
-                      ),
+                  IconButton(
+                    onPressed: () {},
+                    constraints: const BoxConstraints(),
+                    padding: const EdgeInsets.all(8),
+                    icon: const Icon(
+                      Icons.camera_alt_outlined,
+                      color: Colors.grey,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
+          ),
 
-            const SizedBox(width: 5),
+          const SizedBox(width: 5),
 
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: Colors.green,
-
-              child: IconButton(
-                onPressed: sendMessage,
-
-                icon: const Icon(
-                  Icons.send,
-                  color: Colors.white,
-                  size: 20,
-                ),
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: Colors.green,
+            child: IconButton(
+              onPressed: sendMessage,
+              icon: const Icon(
+                Icons.send,
+                color: Colors.white,
+                size: 20,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

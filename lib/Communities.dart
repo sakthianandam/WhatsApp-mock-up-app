@@ -40,6 +40,13 @@ class _CommunitiesState extends State<Communities> {
                       onSelected: (value) => context.push(value),
                       itemBuilder: (context) => [
                         PopupMenuItem(
+                          value: RoutePaths.Events,
+                          child: Text(
+                            'Events',
+                            style: TextStyle(color: colors.icon_color),
+                          ),
+                        ),
+                        PopupMenuItem(
                           value: RoutePaths.settings,
                           child: Text(
                             'Settings',

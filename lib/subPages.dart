@@ -8,9 +8,6 @@ import 'package:whats_app/router/route%20name,path.dart';
 class LinkedDevicesPage extends StatelessWidget {
   const LinkedDevicesPage({super.key});
 
-  static const Color whatsappGreen = Color(0xFF1FA968);
-  static const Color textColor = Color(0xFF555D60);
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -31,11 +28,10 @@ class LinkedDevicesPage extends StatelessWidget {
           'Linked devices',
           style: TextStyle(
             color: colors.icon_color,
-            fontSize: 26,
+            fontSize: 20,
             fontWeight: FontWeight.w400,
           ),
         ),
-        titleSpacing: 0,
       ),
 
       body: SafeArea(
@@ -51,13 +47,12 @@ class LinkedDevicesPage extends StatelessWidget {
                   ),),
           
                 const SizedBox(height: 28),
-                const Text(
+                 Text(
                   'Use WhatsApp\non other devices',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: textColor,
-                    fontSize: 29,
-                    height: 1.35,
+                    color: colors.text_color,
+                    fontSize: 20,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
@@ -69,13 +64,13 @@ class LinkedDevicesPage extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: WhatsAppColors.greyTextAndTicks,
-                    fontSize: 17,
+                    fontSize: 15,
                     height: 1.5,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
           
-                const SizedBox(height: 1),
+                const SizedBox(height: 15),
                 GestureDetector(
                   onTap: () {
                   },
@@ -83,7 +78,7 @@ class LinkedDevicesPage extends StatelessWidget {
                     'Learn more',
                     style: TextStyle(
                       color: WhatsAppColors.primaryGreen,
-                      fontSize: 17,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -107,7 +102,7 @@ class LinkedDevicesPage extends StatelessWidget {
                     child: const Text(
                       'Link a device',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

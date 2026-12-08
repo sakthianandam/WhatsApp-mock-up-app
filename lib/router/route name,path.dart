@@ -20,6 +20,8 @@ class RoutePaths {
   static const IndividualChat = '/IndividualChat';
   static const LinkedDevicesPage = '/LinkedDevicesPage';
   static const StatusPrivacyPage = '/StatusPrivacyPage';
+  static const Events = '/Events';
+
 
 }
 
@@ -43,5 +45,7 @@ class RouteNames {
   static const IndividualChat = '/IndividualChat';
   static const LinkedDevicesPage = '/LinkedDevicesPage';
   static const StatusPrivacyPage = '/StatusPrivacyPage';
+  static const Events = '/Events';
+
 
 }

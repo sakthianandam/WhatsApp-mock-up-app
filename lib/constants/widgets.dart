@@ -71,7 +71,7 @@ Widget buildChatTile(BuildContext context, Map<String, dynamic> contact) {
         overflow: TextOverflow.ellipsis,
         color: colors.icon_color,
         fontWeight: FontWeight.w600,
-        fontSize: 16,
+        fontSize: 15,
       ),
     ),
 
@@ -186,8 +186,8 @@ class _StatusBlockState extends State<StatusBlock> {
             isWatched = true;
           });
         },
-        child: Container(
-          width: 90,
+        child: Container(padding:EdgeInsets.all(5),
+          width: 75,
           height: 150,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(15),
@@ -210,7 +210,7 @@ class _StatusBlockState extends State<StatusBlock> {
                   ),
                 ),
                 child: CircleAvatar(
-                  radius: 32,
+                  radius: 25,
                   backgroundImage: NetworkImage(widget.profileImage),
                 ),
               ),
@@ -218,9 +218,9 @@ class _StatusBlockState extends State<StatusBlock> {
               const SizedBox(height: 8),
               Text(
                 widget.name,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: const TextStyle(color: Colors.white, fontSize: 12,fontWeight: FontWeight.bold),
               ),
             ],
           ),

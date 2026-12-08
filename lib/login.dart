@@ -52,8 +52,8 @@ class _LoginState extends State<Login> {
         return AlertDialog(
           backgroundColor: Colors.white,
           title: const Text(
-            'You entered the phone number:',
-            style: TextStyle(fontSize: 18),
+            'Your entered the phone number:',
+            style: TextStyle(fontSize: 18, color: Colors.blueGrey),
           ),
 
           content: Column(
@@ -80,7 +80,7 @@ class _LoginState extends State<Login> {
               ),
             ],
           ),
-
+          actionsAlignment: MainAxisAlignment.spaceBetween,
           actions: [
             // Edit button
             TextButton(
@@ -89,10 +89,12 @@ class _LoginState extends State<Login> {
               },
               child: Text(
                 'Edit',
-                style: TextStyle(color: WhatsAppColors.primaryGreen),
+                style: TextStyle(
+                  color: WhatsAppColors.primaryGreen,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-
             // OK button
             TextButton(
               onPressed: () {
@@ -142,7 +144,6 @@ class _LoginState extends State<Login> {
                     ),
                     child: Row(
                       children: [
-                        const Spacer(),
                         Text(
                           'Enter your phone number',
                           style: TextStyle(
@@ -152,7 +153,6 @@ class _LoginState extends State<Login> {
                           ),
                         ),
                         const Spacer(),
-                        const Icon(Icons.more_vert, color: Colors.black),
                       ],
                     ),
                   ),
@@ -189,10 +189,11 @@ class _LoginState extends State<Login> {
                     width: 135,
                     child: DropdownButtonFormField<String>(
                       initialValue: selectedCountry,
+                      style: TextStyle(color: Colors.black),
                       isExpanded: true,
                       alignment: Alignment.center,
+                      dropdownColor: WhatsAppColors.lightChatBg,
                       decoration: const InputDecoration(
-                        hintStyle: TextStyle(color: Colors.black),
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 5,
                           vertical: 0,
@@ -262,7 +263,7 @@ class _LoginState extends State<Login> {
                                 fontSize: 14,
                                 color: Colors.black,
                               ),
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 hintText: 'phone number',
                                 hintStyle: TextStyle(
                                   fontSize: 14,
@@ -272,12 +273,12 @@ class _LoginState extends State<Login> {
                                 contentPadding: EdgeInsets.only(bottom: 8),
                                 enabledBorder: UnderlineInputBorder(
                                   borderSide: BorderSide(
-                                    color: Color(0xFF008F7A),
+                                    color: WhatsAppColors.primaryGreen,
                                   ),
                                 ),
                                 focusedBorder: UnderlineInputBorder(
                                   borderSide: BorderSide(
-                                    color: Color(0xFF008F7A),
+                                    color: WhatsAppColors.primaryGreen,
                                     width: 1.5,
                                   ),
                                 ),
@@ -288,29 +289,10 @@ class _LoginState extends State<Login> {
                                   borderSide: BorderSide(color: Colors.red),
                                 ),
                               ),
-                              validator: (value) {
-                                if (value == null || value.trim().isEmpty) {
-                                  return 'Enter phone number';
-                                }
-
-                                if (!RegExp(r'^[0-9]+$')
-                                    .hasMatch(value.trim())) {
-                                  return 'Only numbers are allowed';
-                                }
-
-                                if (selectedCountry == 'India' &&
-                                    value.trim().length != 10) {
-                                  return 'Enter a valid 10-digit number';
-                                }
-
-                                if (selectedCountry != 'India' &&
-                                    (value.trim().length < 7 ||
-                                        value.trim().length > 15)) {
-                                  return 'Enter a valid phone number';
-                                }
-
-                                return null;
-                              },
+                              validator: (value) => PhoneValidator.validate(
+                                value,
+                                selectedCountry: selectedCountry,
+                              ),
                             ),
                           ),
                         ),
@@ -359,5 +341,78 @@ class _LoginState extends State<Login> {
         ),
       ),
     );
+  }
+}
+
+class PhoneValidator {
+  // Private constructor to prevent instantiation
+  PhoneValidator._();
+
+  // Pre-compiled RegExp patterns for maximum runtime efficiency
+  static final RegExp _formattingChars = RegExp(r'[\s\-\(\)]');
+  static final RegExp _digitsOnly = RegExp(r'^[0-9]+$');
+  static final RegExp _internationalFormat = RegExp(r'^\+?[0-9]+$');
+  static final RegExp _indianMobile = RegExp(r'^[6-9][0-9]{9}$');
+
+  // Catches single repeated digits (9999999999) and repeating pairs (9898989898)
+  static final RegExp _repeatedPatterns = RegExp(r'^(\d{1,2})\1+$');
+
+  static const String _ascendingSeq = '01234567890123456789';
+  static const String _descendingSeq = '98765432109876543210';
+
+  // Validates a phone number based on the selected country.
+  // Returns an error message string if invalid, or null if valid.
+  static String? validate(String? value, {required String selectedCountry}) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Enter phone number';
+    }
+
+    // 1. Strip spaces, dashes, and parentheses
+    final cleaned = value.replaceAll(_formattingChars, '');
+    final isIndia = selectedCountry.trim().toLowerCase() == 'india';
+
+    // 2. Validate structure and length
+    if (isIndia) {
+      if (!_digitsOnly.hasMatch(cleaned)) {
+        return 'Only numbers are allowed';
+      }
+      if (!_indianMobile.hasMatch(cleaned)) {
+        return 'Enter a valid 10-digit mobile number';
+      }
+    } else {
+      if (!_internationalFormat.hasMatch(cleaned)) {
+        return 'Enter a valid phone number';
+      }
+      final digitCount = cleaned.startsWith('+')
+          ? cleaned.length - 1
+          : cleaned.length;
+      if (digitCount < 7 || digitCount > 15) {
+        return 'Phone number must be between 7 and 15 digits';
+      }
+    }
+
+    // 3. Extract raw digits for spam/fake pattern detection
+    final rawDigits = cleaned.startsWith('+') ? cleaned.substring(1) : cleaned;
+
+    if (_isFakePattern(rawDigits)) {
+      return 'Enter a valid phone number';
+    }
+
+    return null;
+  }
+
+  // Checks for repeated digits, repeating pairs, or sequential runs.
+  static bool _isFakePattern(String digits) {
+    // Rejects '0000000000', '9999999999', '9898989898', etc.
+    if (_repeatedPatterns.hasMatch(digits)) {
+      return true;
+    }
+
+    // Rejects '1234567890', '9876543210', '6789012345', etc.
+    if (_ascendingSeq.contains(digits) || _descendingSeq.contains(digits)) {
+      return true;
+    }
+
+    return false;
   }
 }

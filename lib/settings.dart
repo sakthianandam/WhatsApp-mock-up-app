@@ -161,7 +161,9 @@ class _SettingsState extends State<Settings> {
               buildSettingTile(
                 icon: Icons.currency_rupee,
                 title: 'Payments',
-                onTap: () {},
+                onTap: () {
+                  context.push(RoutePaths.payments);
+                },
               ),
               buildSettingTile(
                 icon: Icons.stars_rounded,
@@ -173,7 +175,10 @@ class _SettingsState extends State<Settings> {
                 icon: Icons.devices,
                 title: 'Linked devices',
                 subtitle: 'use Whatsapp on other devices',
-                onTap: () {},
+                onTap: () {
+                  context.push(RoutePaths.LinkedDevicesPage);
+
+                },
               ),
               buildSettingTile(
                 icon: Icons.vpn_key_outlined,

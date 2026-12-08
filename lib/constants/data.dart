@@ -3,22 +3,19 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:whats_app/constants/Colors.dart';
 
-
 final ValueNotifier<Map<String, dynamic>> user =
-ValueNotifier<Map<String, dynamic>>({
-  'username': null,
-  'email': null,
-  'number': null,
-  'profile': '',
-  'profileBytes': null,
-  'desc': '',
-});
-
-
+    ValueNotifier<Map<String, dynamic>>({
+      'username': null,
+      'email': null,
+      'number': null,
+      'profile': '',
+      'profileBytes': null,
+      'desc': '',
+    });
 
 List<Map<String, dynamic>> contacts = [
   {
-    'name': 'Sam',
+    'name': 'Sankar',
     'number': "+91 00000 11111",
     'status': 'Available',
     'profile': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRv93nbfyGKrWWBKTUYslGHB4tHVwL3CiRpY8uoZEPZBE7qUoQUvId7MP0&s=10",
@@ -26,24 +23,25 @@ List<Map<String, dynamic>> contacts = [
     'time': '09:30 AM',
     'unreadCount': 0,
     'isOnline': true,
-    'messages': [{
-      'message': 'Hey bro!',
-      'isMe': false,
-      'time': '09:25 AM',
-      'status': 'received',
-
-    },
+    'messages': [
+      {
+        'message': 'Hey bro!',
+        'isMe': false,
+        'time': '09:25 AM',
+        'status': 'received',
+      },
       {
         'message': 'Vanakkam bro!',
         'isMe': true,
         'time': '09:26 AM',
         'status': 'read',
-      }],
+      },
+    ],
     'isFavorite': false,
     'isGroup': false,
   },
   {
-    'name': 'George',
+    'name': 'Rasapa',
     'number': "+91 77777 88888",
     'status': 'Hey there! I am using WhatsApp.',
     'profile': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQxHjOep3MivcOcIG0di37bqtS3h0e76qSqyK0CrMDJ2w&s=10",
@@ -56,7 +54,7 @@ List<Map<String, dynamic>> contacts = [
     'isGroup': false,
   },
   {
-    'name': 'Raymond',
+    'name': 'Rajesh',
     'number': "+91 12345 67890",
     'status': '👋',
     'profile': "https://gbaike-image.cdn.bcebos.com/9358d109b3de9c82d1584df861dd970a19d8bc3ee50a/9358d109b3de9c82d1584df861dd970a19d8bc3ee50a_3_4?x-bce-process=image/format,f_auto",
@@ -108,10 +106,10 @@ List<Map<String, dynamic>> contacts = [
     'isGroup': false,
   },
   {
-    'name': 'Ron',
+    'name': 'Kim Shin',
     'number': "+91 00000 11111",
     'status': 'lumos.....',
-    'profile': "",
+    'profile': "https://static.wikia.nocookie.net/p__/images/7/72/Goblin04-00018.jpg/revision/latest/scale-to-width-down/1200?cb=20201002133247&path-prefix=protagonist",
     'lastMessage': 'Good night, see you tomorrow',
     'time': '09:30 AM',
     'unreadCount': 0,
@@ -135,48 +133,36 @@ List<Map<String, dynamic>> contacts = [
   },
 ];
 final ValueNotifier<List<Map<String, dynamic>>> contactsNotifier =
-ValueNotifier<List<Map<String, dynamic>>>(contacts);
+    ValueNotifier<List<Map<String, dynamic>>>(contacts);
 
 void addNewGroup(Map<String, dynamic> group) {
   contacts.insert(0, group);
 
-  contactsNotifier.value =
-  List<Map<String, dynamic>>.from(contacts);
+  contactsNotifier.value = List<Map<String, dynamic>>.from(contacts);
 }
+
 // Display username
-Widget getUsername({
-  TextStyle? style,
-}) {
+Widget getUsername({TextStyle? style}) {
   return ValueListenableBuilder<Map<String, dynamic>>(
     valueListenable: user,
     builder: (context, data, child) {
-      return Text(
-        data['username'] ?? '',
-        style: style,
-      );
+      return Text(data['username'] ?? '', style: style);
     },
   );
 }
 
 // Display description
-Widget getDescription({
-  TextStyle? style,
-}) {
+Widget getDescription({TextStyle? style}) {
   return ValueListenableBuilder<Map<String, dynamic>>(
     valueListenable: user,
     builder: (context, data, child) {
-      return Text(
-        data['desc'] ?? '',
-        style: style,
-      );
+      return Text(data['desc'] ?? '', style: style);
     },
   );
 }
 
 // Display profile image
-Widget getProfileImage({
-  double radius = 25,
-}) {
+Widget getProfileImage({double radius = 25}) {
   return ValueListenableBuilder<Map<String, dynamic>>(
     valueListenable: user,
     builder: (context, data, child) {
@@ -203,13 +189,7 @@ Widget getProfileImage({
   );
 }
 
-List<String> cat = [
-  "All",
-  "Unread",
-  "Favorites",
-  "Groups",
-  "+",
-];
+List<String> cat = ["All", "Unread", "Favorites", "Groups", "+"];
 
 List<Map<String, dynamic>> callHistory = [
   {

@@ -212,12 +212,11 @@ class _CalluiState extends State<Callui> {
                     style: ElevatedButton.styleFrom(
                       shape: const CircleBorder(),
                       padding: const EdgeInsets.all(18),
-                      backgroundColor: isSpeakerOn ? Colors.white : colors
+                      backgroundColor: isSpeakerOn ? colors.icon_color: colors
                           .bg_color,
-                      foregroundColor: isSpeakerOn ? Colors.black : Colors
-                          .white,
+                      foregroundColor: isSpeakerOn ? colors.bg_color :colors.icon_color,
                     ),
-                    child: Icon(Icons.more_horiz_rounded, size: 26,color:colors.icon_color,),
+                    child: Icon(Icons.more_horiz_rounded, size: 26,),
                   ),
                   ElevatedButton(
                     onPressed: () => setState(() => isVideoOn = !isVideoOn),

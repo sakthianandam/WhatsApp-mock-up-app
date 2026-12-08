@@ -102,6 +102,13 @@ class _CallsState extends State<Calls> {
                             child: Text('Scheduled calls',style: TextStyle(color: colors.icon_color),),
                           ),
                           PopupMenuItem(
+                            value: RoutePaths.Events,
+                            child: Text(
+                              'Events',
+                              style: TextStyle(color: colors.icon_color),
+                            ),
+                          ),
+                          PopupMenuItem(
                             value: RoutePaths.settings,
                             child: Text('Settings',style: TextStyle(color: colors.icon_color),),
                           ),

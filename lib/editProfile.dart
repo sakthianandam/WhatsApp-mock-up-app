@@ -44,7 +44,7 @@ class _editProfileState extends State<editProfile> {
           backgroundColor: colors.bg_color,
           title: Text(
             'Edit $title',
-            style: TextStyle(color: colors.icon_color),
+            style: TextStyle(color: colors.icon_color,fontSize: 15),
           ),
           content: TextField(
             controller: controller,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:whats_app/constants/Colors.dart';
 import 'package:whats_app/constants/widgets.dart';
+
 import 'constants/data.dart';
 import 'router/route name,path.dart';
 
@@ -27,10 +28,9 @@ class _ChatsState extends State<Chats> {
   }
 
   List<Map<String, dynamic>> getFilteredContacts(
-      List<Map<String, dynamic>> sourceContacts,
-      ) {
+    List<Map<String, dynamic>> sourceContacts,
+  ) {
     return sourceContacts.where((contact) {
-
       final name = (contact['name'] ?? '').toString().toLowerCase();
       final number = (contact['number'] ?? '').toString().toLowerCase();
       final lastMessage = (contact['lastMessage'] ?? '')
@@ -41,9 +41,9 @@ class _ChatsState extends State<Chats> {
 
       final matchesSearch =
           query.isEmpty ||
-              name.contains(query) ||
-              number.contains(query) ||
-              lastMessage.contains(query);
+          name.contains(query) ||
+          number.contains(query) ||
+          lastMessage.contains(query);
 
       bool matchesCategory = true;
 
@@ -68,9 +68,8 @@ class _ChatsState extends State<Chats> {
           if (cat_index < cat.length - 1) {
             final selectedCategory = cat[cat_index];
 
-            matchesCategory =
-                (contact['customCategories'] as List? ?? [])
-                    .contains(selectedCategory);
+            matchesCategory = (contact['customCategories'] as List? ?? [])
+                .contains(selectedCategory);
           }
           break;
       }
@@ -91,62 +90,59 @@ class _ChatsState extends State<Chats> {
             appBar(),
             //search text form field
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
               child: searchFormField(),
             ),
             //body
-        Expanded(
-          child: ValueListenableBuilder<
-              List<Map<String, dynamic>>>(
-            valueListenable: contactsNotifier,
-            builder: (context, contactList, child) {
+            Expanded(
+              child: ValueListenableBuilder<List<Map<String, dynamic>>>(
+                valueListenable: contactsNotifier,
+                builder: (context, contactList, child) {
+                  final visibleContacts = getFilteredContacts(contactList);
 
-              final visibleContacts =
-              getFilteredContacts(contactList);
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 15),
 
-              return SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 15),
+                        category_sec(),
 
-                    category_sec(),
+                        const SizedBox(height: 15),
 
-                    const SizedBox(height: 15),
+                        visibleContacts.isNotEmpty
+                            ? chatsec(visibleContacts)
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 70),
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      Icons.search_off,
+                                      size: 55,
+                                      color: Colors.grey.shade500,
+                                    ),
 
-                    visibleContacts.isNotEmpty
-                        ? chatsec(visibleContacts)
-                        : Padding(
-                      padding: const EdgeInsets.only(top: 70),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.search_off,
-                            size: 55,
-                            color: Colors.grey.shade500,
-                          ),
+                                    const SizedBox(height: 12),
 
-                          const SizedBox(height: 12),
-
-                          Text(
-                            searchQuery.isNotEmpty
-                                ? 'No contacts found'
-                                : 'No ${cat[cat_index].toLowerCase()} chats',
-                            style: TextStyle(
-                              color: colors.text_color,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
+                                    Text(
+                                      searchQuery.isNotEmpty
+                                          ? 'No contacts found'
+                                          : 'No ${cat[cat_index].toLowerCase()} chats',
+                                      style: TextStyle(
+                                        color: colors.text_color,
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                      ],
                     ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
+                  );
+                },
+              ),
+            ),
           ],
         ),
       ),
@@ -176,11 +172,7 @@ class _ChatsState extends State<Chats> {
                 context.push(RoutePaths.selectContact);
               },
               backgroundColor: WhatsAppColors.primaryGreen,
-              child: Icon(
-                Icons.add_comment,
-                color: colors.bg_color,
-                size: 20,
-              ),
+              child: Icon(Icons.add_comment, color: colors.bg_color, size: 20),
             ),
           ),
         ],
@@ -200,7 +192,7 @@ class _ChatsState extends State<Chats> {
             style: TextStyle(
               fontWeight: FontWeight.bold,
               color: WhatsAppColors.primaryGreen,
-              fontSize: 24,
+              fontSize: 20,
             ),
           ),
 
@@ -216,7 +208,7 @@ class _ChatsState extends State<Chats> {
                   height: 22,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: colors.icon_color,width: 2),
+                    border: Border.all(color: colors.icon_color, width: 2),
                   ),
                   child: Center(
                     child: Icon(
@@ -232,7 +224,13 @@ class _ChatsState extends State<Chats> {
               PopupMenuButton<String>(
                 color: colors.bg_color,
                 iconColor: colors.icon_color,
-                onSelected: (value) => context.push(value),
+                onSelected: (String? value) {
+                  if (value == null) {
+                    context.pop();
+                  } else {
+                    context.push(value);
+                  }
+                },
                 itemBuilder: (context) => [
                   PopupMenuItem(
                     value: RoutePaths.groupCreation,
@@ -277,9 +275,16 @@ class _ChatsState extends State<Chats> {
                     ),
                   ),
                   PopupMenuItem(
-                    value: RoutePaths.settings,
+                    value: null,
                     child: Text(
                       'Read all',
+                      style: TextStyle(color: colors.icon_color),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: RoutePaths.Events,
+                    child: Text(
+                      'Events',
                       style: TextStyle(color: colors.icon_color),
                     ),
                   ),
@@ -300,45 +305,51 @@ class _ChatsState extends State<Chats> {
   }
 
   Widget searchFormField() {
-    return TextField(
-      controller: searchController,
-      maxLines: 1,
+    return SizedBox(
+      height: 50,
+      child: TextField(
+        controller: searchController,
+        maxLines: 1,
 
-      onChanged: (value) {
-        setState(() {
-          searchQuery = value;
-        });
-      },
+        onChanged: (value) {
+          setState(() {
+            searchQuery = value;
+          });
+        },
 
-      style: TextStyle(color: colors.text_color),
+        style: TextStyle(color: colors.text_color),
 
-      decoration: InputDecoration(
-        prefixIcon: Icon(Icons.search, color: WhatsAppColors.greyTextAndTicks),
+        decoration: InputDecoration(
+          prefixIcon: Icon(
+            Icons.search,
+            color: WhatsAppColors.greyTextAndTicks,
+          ),
 
-        hintText: hint,
+          hintText: hint,
 
-        hintStyle: TextStyle(color: WhatsAppColors.greyTextAndTicks),
+          hintStyle: TextStyle(color: WhatsAppColors.greyTextAndTicks),
 
-        suffixIcon: searchQuery.isNotEmpty
-            ? IconButton(
-                onPressed: () {
-                  setState(() {
-                    searchController.clear();
-                    searchQuery = '';
-                  });
-                },
-                icon: const Icon(Icons.close, color: Colors.grey),
-              )
-            : null,
+          suffixIcon: searchQuery.isNotEmpty
+              ? IconButton(
+                  onPressed: () {
+                    setState(() {
+                      searchController.clear();
+                      searchQuery = '';
+                    });
+                  },
+                  icon: const Icon(Icons.close, color: Colors.grey),
+                )
+              : null,
 
-        fillColor: colors.form_color,
-        filled: true,
+          fillColor: colors.form_color,
+          filled: true,
 
-        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
 
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
-          borderSide: BorderSide.none,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide: BorderSide.none,
+          ),
         ),
       ),
     );
@@ -346,7 +357,7 @@ class _ChatsState extends State<Chats> {
 
   Widget category_sec() {
     return SizedBox(
-      height: 45,
+      height: 36,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 15),
@@ -379,6 +390,7 @@ class _ChatsState extends State<Chats> {
         onTap: addCategory,
         child: Container(
           width: 43,
+          height: 50,
           decoration: BoxDecoration(
             color: colors.form_color,
             borderRadius: BorderRadius.circular(20),
@@ -400,7 +412,7 @@ class _ChatsState extends State<Chats> {
       },
 
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
 
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
@@ -414,13 +426,14 @@ class _ChatsState extends State<Chats> {
         ),
 
         child: Center(
-          child: Text(
-            text,
+          child: Flexible(
+            child: Text(
+              text,
+              style: TextStyle(
+                color: isSelected ? Colors.white : colors.text_color,
 
-            style: TextStyle(
-              color: isSelected ? Colors.white : colors.text_color,
-
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              ),
             ),
           ),
         ),
@@ -447,9 +460,7 @@ class _ChatsState extends State<Chats> {
             style: TextStyle(color: colors.icon_color),
             controller: controller,
             autofocus: true,
-            decoration: const InputDecoration(
-              hintText: "Category name",
-            ),
+            decoration: const InputDecoration(hintText: "Category name"),
           ),
 
           actions: [
@@ -468,16 +479,11 @@ class _ChatsState extends State<Chats> {
 
                 final exists = cat
                     .where((item) => item != "+")
-                    .any(
-                      (item) =>
-                  item.toLowerCase() == name.toLowerCase(),
-                );
+                    .any((item) => item.toLowerCase() == name.toLowerCase());
 
                 if (exists) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("Category already exists"),
-                    ),
+                    const SnackBar(content: Text("Category already exists")),
                   );
                   return;
                 }
@@ -502,7 +508,8 @@ class _ChatsState extends State<Chats> {
     ).then((_) {
       controller.dispose();
     });
-  }}
+  }
+}
 
 class CategoryDialog extends StatefulWidget {
   const CategoryDialog({super.key});
@@ -528,9 +535,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
       content: TextField(
         controller: controller,
         autofocus: true,
-        decoration: const InputDecoration(
-          hintText: "Category name",
-        ),
+        decoration: const InputDecoration(hintText: "Category name"),
       ),
 
       actions: [
@@ -541,10 +546,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
 
         TextButton(
           onPressed: () {
-            Navigator.pop(
-              context,
-              controller.text.trim(),
-            );
+            Navigator.pop(context, controller.text.trim());
           },
           child: const Text("Create"),
         ),

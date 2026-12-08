@@ -133,6 +133,13 @@ class _UpdatesState extends State<Updates> {
                             ),
                           ),
                           PopupMenuItem(
+                            value: RoutePaths.Events,
+                            child: Text(
+                              'Events',
+                              style: TextStyle(color: colors.icon_color),
+                            ),
+                          ),
+                          PopupMenuItem(
                             value: RoutePaths.settings,
                             child: Text(
                               'Settings',
