@@ -1,5 +1,4 @@
 import 'dart:typed_data';
-
 import 'package:whats_app/constants/Colors.dart';
 import 'package:whats_app/constants/data.dart';
 import 'package:flutter/material.dart';

@@ -186,7 +186,8 @@ class _StatusBlockState extends State<StatusBlock> {
             isWatched = true;
           });
         },
-        child: Container(padding:EdgeInsets.all(5),
+        child: Container(
+          padding: EdgeInsets.all(5),
           width: 75,
           height: 150,
           decoration: BoxDecoration(
@@ -220,7 +221,11 @@ class _StatusBlockState extends State<StatusBlock> {
                 widget.name,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 12,fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -278,14 +283,19 @@ Map<String, dynamic>? getCallContact(Map<String, dynamic> call) {
 }
 
 Widget callTile(BuildContext context, Map<String, dynamic> call) {
-  final contact = getCallContact(call);
+  final participants =
+      (call['participants'] as List<CallPerson>?) ?? [];
 
-  final name = contact != null && contact['name'].toString().trim().isNotEmpty
+  final isGroup = call['isGroup'] == true;
+
+  final contact = isGroup ? null : getCallContact(call);
+
+  final name = isGroup
+      ? participants.map((p) => p.displayName).join(', ')
+      : contact != null &&
+      contact['name'].toString().trim().isNotEmpty
       ? contact['name']
       : call['number'];
-
-  final profile = contact?['profile']?.toString() ?? '';
-  final profileBytes = contact?['profileBytes'];
 
   final callType = call['callType'];
 
@@ -294,24 +304,41 @@ Widget callTile(BuildContext context, Map<String, dynamic> call) {
   final formattedDate =
       '${date.day} ${date.month}, ${date.hour}:${date.minute.toString().padLeft(2, '0')} ${date.hour >= 12 ? 'pm' : 'am'}';
 
-  return ListTile(
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+  ImageProvider? profileImage;
 
-    leading: CircleAvatar(
+  if (!isGroup) {
+    final bytes = contact?['profileBytes'];
+    final profile = contact?['profile']?.toString() ?? '';
+
+    if (bytes != null) {
+      profileImage = MemoryImage(bytes);
+    } else if (profile.trim().startsWith('http')) {
+      profileImage = NetworkImage(profile);
+    }
+  }
+
+  return ListTile(
+    contentPadding: const EdgeInsets.symmetric(
+      horizontal: 16,
+      vertical: 5,
+    ),
+
+    // PROFILE IMAGE
+    leading: isGroup
+        ? groupProfileAvatar(participants)
+        : CircleAvatar(
       radius: 26,
       backgroundColor: colors.button_color,
-      backgroundImage: profileBytes != null
-          ? MemoryImage(profileBytes)
-          : profile.isNotEmpty
-          ? NetworkImage(profile)
-          : null,
-      child: profileBytes == null && profile.isEmpty
-          ? const Icon(Icons.person)
+      backgroundImage: profileImage,
+      child: profileImage == null
+          ? Icon(Icons.person, color: colors.icon_color)
           : null,
     ),
 
+    // NAME
     title: Text(
       name,
+      maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         color: colors.icon_color,
@@ -320,6 +347,7 @@ Widget callTile(BuildContext context, Map<String, dynamic> call) {
       ),
     ),
 
+    // CALL DETAILS
     subtitle: Row(
       children: [
         Icon(
@@ -333,9 +361,7 @@ Widget callTile(BuildContext context, Map<String, dynamic> call) {
               ? Colors.red
               : WhatsAppColors.greyTextAndTicks,
         ),
-
         const SizedBox(width: 5),
-
         Expanded(
           child: Text(
             formattedDate,
@@ -348,25 +374,43 @@ Widget callTile(BuildContext context, Map<String, dynamic> call) {
       ],
     ),
 
+    // CALL AGAIN
     trailing: IconButton(
       icon: Icon(
-        call['isVideo'] == true ? Icons.videocam_outlined : Icons.call_outlined,
+        call['isVideo'] == true
+            ? Icons.videocam_outlined
+            : Icons.call_outlined,
         color: colors.icon_color,
       ),
       onPressed: () {
-        final number = (call['number'] ?? '').toString().trim();
-        final idx = contacts.indexWhere(
-          (c) => (c['number'] ?? '').toString().trim() == number,
-        );
+        List<CallPerson> callParticipants;
 
-        final person = idx != -1
-            ? CallPerson.fromContactMap(contacts[idx], idx)
-            : CallPerson(id: 'call_$number', name: '', number: number);
+        if (isGroup) {
+          callParticipants = participants;
+        } else {
+          final number = (call['number'] ?? '').toString().trim();
 
-        context.push(
+          final idx = contacts.indexWhere(
+                (c) => (c['number'] ?? '').toString().trim() == number,
+          );
+
+          final person = idx != -1
+              ? CallPerson.fromContactMap(contacts[idx], idx)
+              : CallPerson(
+            id: 'call_$number',
+            name: '',
+            number: number,
+          );
+
+          callParticipants = [person];
+        }
+
+        if (callParticipants.isEmpty) return;
+
+        context.pushReplacement(
           RoutePaths.Callui,
           extra: CallArgs(
-            participants: [person],
+            participants: callParticipants,
             caller: CallPerson.fromCurrentUser(user.value),
             isVideo: call['isVideo'] == true,
           ),
@@ -375,40 +419,60 @@ Widget callTile(BuildContext context, Map<String, dynamic> call) {
     ),
 
     onTap: () {
-      // Open call details here
+      // Open call details here.
+    },
+  );
+}
+Widget callSec(String searchQuery) {
+  return ValueListenableBuilder<List<Map<String, dynamic>>>(
+    valueListenable: callHistory,
+    builder: (context, calls, child) {
+      final query = searchQuery.toLowerCase().trim();
+
+      final filteredCalls = calls.where((call) {
+        if (query.isEmpty) return true;
+
+        final contact = getCallContact(call);
+
+        final name = (contact?['name'] ?? '').toString().toLowerCase();
+
+        final number = (call['number'] ?? '').toString().toLowerCase();
+
+        return name.contains(query) || number.contains(query);
+      }).toList();
+
+      if (filteredCalls.isEmpty) {
+        return Center(
+          child: Text(
+            'No recent calls',
+            style: TextStyle(color: colors.text_color),
+          ),
+        );
+      }
+
+      return ListView.builder(
+        itemCount: filteredCalls.length,
+        itemBuilder: (context, index) {
+          return callTile(context, filteredCalls[index]);
+        },
+      );
     },
   );
 }
 
-Widget callSec(String _searchQuery) {
-  final filteredCalls = callHistory.where((call) {
-    final query = _searchQuery.toLowerCase().trim();
-
-    if (query.isEmpty) return true;
-
-    final contact = getCallContact(call);
-
-    final name = (contact?['name'] ?? '').toString().toLowerCase();
-    final number = (call['number'] ?? '').toString().toLowerCase();
-
-    return name.contains(query) || number.contains(query);
-  }).toList();
-
-  if (filteredCalls.isEmpty) {
-    return Center(
-      child: Text(
-        'No recent calls',
-        style: TextStyle(color: colors.text_color),
-      ),
-    );
-  }
-
-  return ListView.builder(
-    itemCount: filteredCalls.length,
-    itemBuilder: (context, index) {
-      return callTile(context, filteredCalls[index]);
+void addCallToHistory({
+  required Map<String, dynamic> contact,
+  required bool isVideo,
+}) {
+  callHistory.value = [
+    {
+      'number': contact['number'],
+      'callType': 'outgoing',
+      'date': DateTime.now(),
+      'isVideo': isVideo,
     },
-  );
+    ...callHistory.value,
+  ];
 }
 
 Widget actionTile({
@@ -469,6 +533,70 @@ Widget call_block(String name) {
           ),
         ),
       ],
+    ),
+  );
+}
+Widget groupProfileAvatar(
+    List<CallPerson> participants, {
+      double radius = 26,
+    }) {
+  final people = participants.take(4).toList();
+
+  Widget profile(CallPerson person) {
+    ImageProvider? image;
+
+    if (person.profileBytes != null) {
+      image = MemoryImage(person.profileBytes!);
+    } else if (person.profile.trim().startsWith('http')) {
+      image = NetworkImage(person.profile.trim());
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.button_color,
+        border: Border.all(
+          color: colors.bg_color,
+          width: 0.5,
+        ),
+      ),
+      child: image != null
+          ? Image(
+        image: image,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+      )
+          : Center(
+        child: Icon(
+          Icons.person,
+          color: colors.icon_color,
+        ),
+      ),
+    );
+  }
+
+  return CircleAvatar(
+    radius: radius,
+    backgroundColor: colors.button_color,
+    child: ClipOval(
+      child: SizedBox(
+        width: radius * 2,
+        height: radius * 2,
+        child: GridView.builder(
+          padding: EdgeInsets.zero,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: people.length,
+          gridDelegate:
+          const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 1,
+            mainAxisSpacing: 1,
+          ),
+          itemBuilder: (context, index) {
+            return profile(people[index]);
+          },
+        ),
+      ),
     ),
   );
 }

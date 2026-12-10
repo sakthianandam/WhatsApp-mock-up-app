@@ -1,27 +1,25 @@
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:whats_app/constants/Colors.dart';
 import 'package:whats_app/constants/data.dart';
+
+import 'camera access.dart';
 
 class IndividualChat extends StatefulWidget {
   final Map<String, dynamic> contact;
 
-  const IndividualChat({
-    super.key,
-    required this.contact,
-  });
+  const IndividualChat({super.key, required this.contact});
 
   @override
   State<IndividualChat> createState() => _IndividualChatState();
 }
 
 class _IndividualChatState extends State<IndividualChat> {
+  final TextEditingController messageController = TextEditingController();
 
-  final TextEditingController messageController =
-  TextEditingController();
-
-  final ScrollController scrollController =
-  ScrollController();
+  final ScrollController scrollController = ScrollController();
 
   // Temporary local message storage
   late List<Map<String, dynamic>> messages;
@@ -47,14 +45,11 @@ class _IndividualChatState extends State<IndividualChat> {
 
   // Send message
   void sendMessage() {
-
     String text = messageController.text.trim();
 
     if (text.isEmpty) return;
 
     setState(() {
-
-
       messages.add({
         'message': text,
         'isMe': true,
@@ -64,10 +59,9 @@ class _IndividualChatState extends State<IndividualChat> {
 
       widget.contact['messages'] = messages;
       widget.contact['lastMessage'] = text;
-      widget.contact['time'] =
-          TimeOfDay.now().format(context);
+      widget.contact['time'] = TimeOfDay.now().format(context);
       int index = contacts.indexWhere(
-            (c) => c['name'] == widget.contact['name'],
+        (c) => c['name'] == widget.contact['name'],
       );
 
       if (index == -1) {
@@ -105,9 +99,40 @@ class _IndividualChatState extends State<IndividualChat> {
     return name;
   }
 
+  Future<void> openChatCamera() async {
+    final imagePath = await CameraScreen.openCamera();
+
+    if (imagePath != null && mounted) {
+      setState(() {
+        messages.add({
+          'message': '',
+          'image': imagePath,
+          'isMe': true,
+          'time': TimeOfDay.now().format(context),
+          'status': 'sent',
+        });
+
+        widget.contact['messages'] = messages;
+        widget.contact['lastMessage'] = '📷 Photo';
+        widget.contact['time'] = TimeOfDay.now().format(context);
+
+        int index = contacts.indexWhere(
+          (c) => c['name'] == widget.contact['name'],
+        );
+
+        if (index == -1) {
+          contacts.insert(0, widget.contact);
+        } else {
+          contacts[index] = widget.contact;
+        }
+      });
+
+      scrollToBottom();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: colors.bg_color,
 
@@ -119,21 +144,19 @@ class _IndividualChatState extends State<IndividualChat> {
 
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: Icon(
-            Icons.arrow_back,
-            color: colors.icon_color,
-          ),
+          icon: Icon(Icons.arrow_back, color: colors.icon_color),
         ),
 
         titleSpacing: 5,
 
         title: Row(
           children: [
-
             CircleAvatar(
               radius: 19,
               backgroundImage:
-              (widget.contact['profile'] ?? '').toString().startsWith('http')
+                  (widget.contact['profile'] ?? '').toString().startsWith(
+                    'http',
+                  )
                   ? NetworkImage(widget.contact['profile'])
                   : null,
               child: (widget.contact['profile'] ?? '').toString().isEmpty
@@ -147,7 +170,6 @@ class _IndividualChatState extends State<IndividualChat> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   Text(
                     contactName,
                     maxLines: 1,
@@ -164,10 +186,7 @@ class _IndividualChatState extends State<IndividualChat> {
                         ? 'online'
                         : 'tap here for contact info',
 
-                    style: const TextStyle(
-                      color: Colors.grey,
-                      fontSize: 11,
-                    ),
+                    style: const TextStyle(color: Colors.grey, fontSize: 11),
                   ),
                 ],
               ),
@@ -176,21 +195,14 @@ class _IndividualChatState extends State<IndividualChat> {
         ),
 
         actions: [
-
           IconButton(
             onPressed: () {},
-            icon: Icon(
-              Icons.videocam_outlined,
-              color: colors.icon_color,
-            ),
+            icon: Icon(Icons.videocam_outlined, color: colors.icon_color),
           ),
 
           IconButton(
             onPressed: () {},
-            icon: Icon(
-              Icons.call_outlined,
-              color: colors.icon_color,
-            ),
+            icon: Icon(Icons.call_outlined, color: colors.icon_color),
           ),
 
           PopupMenuButton(
@@ -199,23 +211,35 @@ class _IndividualChatState extends State<IndividualChat> {
             itemBuilder: (context) => [
               PopupMenuItem(
                 value: 'view',
-                child: Text('View contact',style: TextStyle(color: colors.icon_color),),
+                child: Text(
+                  'View contact',
+                  style: TextStyle(color: colors.icon_color),
+                ),
               ),
               PopupMenuItem(
                 value: 'search',
-                child: Text('Search',style: TextStyle(color: colors.icon_color)),
+                child: Text(
+                  'Search',
+                  style: TextStyle(color: colors.icon_color),
+                ),
               ),
-               PopupMenuItem(
+              PopupMenuItem(
                 value: 'mute',
-                child: Text('Mute notifications',style: TextStyle(color: colors.icon_color)),
+                child: Text(
+                  'Mute notifications',
+                  style: TextStyle(color: colors.icon_color),
+                ),
               ),
-               PopupMenuItem(
+              PopupMenuItem(
                 value: 'wallpaper',
-                child: Text('Wallpaper',style: TextStyle(color: colors.icon_color)),
+                child: Text(
+                  'Wallpaper',
+                  style: TextStyle(color: colors.icon_color),
+                ),
               ),
-               PopupMenuItem(
+              PopupMenuItem(
                 value: 'more',
-                child: Text('More',style: TextStyle(color: colors.icon_color)),
+                child: Text('More', style: TextStyle(color: colors.icon_color)),
               ),
             ],
           ),
@@ -230,47 +254,40 @@ class _IndividualChatState extends State<IndividualChat> {
               child: Container(
                 width: double.infinity,
 
-                decoration: BoxDecoration(
-                  color: colors.bg_color,
-                ),
+                decoration: BoxDecoration(color: colors.bg_color),
 
                 child: messages.isEmpty
                     ? Center(
-                  child: Container(
-                    padding: const EdgeInsets.all(15),
+                        child: Container(
+                          padding: const EdgeInsets.all(15),
 
-                    decoration: BoxDecoration(
-                      color: colors.form_color,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                          decoration: BoxDecoration(
+                            color: colors.form_color,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
 
-                    child: const Text(
-                      'No messages yet.\nStart a conversation!',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                )
-
+                          child: const Text(
+                            'No messages yet.\nStart a conversation!',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.grey, fontSize: 13),
+                          ),
+                        ),
+                      )
                     : ListView.builder(
-                  controller: scrollController,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 15,
-                  ),
+                        controller: scrollController,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 15,
+                        ),
 
-                  itemCount: messages.length,
+                        itemCount: messages.length,
 
-                  itemBuilder: (context, index) {
+                        itemBuilder: (context, index) {
+                          final message = messages[index];
 
-                    final message = messages[index];
-
-                    return messageBubble(message);
-                  },
-                ),
+                          return messageBubble(message);
+                        },
+                      ),
               ),
             ),
             // Message input
@@ -283,13 +300,10 @@ class _IndividualChatState extends State<IndividualChat> {
 
   // Message bubble
   Widget messageBubble(Map<String, dynamic> message) {
-
     bool isMe = message['isMe'] ?? false;
 
     return Align(
-      alignment: isMe
-          ? Alignment.centerRight
-          : Alignment.centerLeft,
+      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
 
       child: Container(
         constraints: BoxConstraints(
@@ -298,14 +312,10 @@ class _IndividualChatState extends State<IndividualChat> {
 
         margin: const EdgeInsets.symmetric(vertical: 4),
 
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 8,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
 
         decoration: BoxDecoration(
-          color: isMe
-              ?WhatsAppColors.darkTeal : colors.form_color,
+          color: isMe ? WhatsAppColors.darkTeal : colors.form_color,
 
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(15),
@@ -320,14 +330,21 @@ class _IndividualChatState extends State<IndividualChat> {
           crossAxisAlignment: CrossAxisAlignment.end,
 
           children: [
-
-            Text(
-              message['message'] ?? '',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 15,
+            if (message['image'] != null)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.file(
+                  File(message['image']),
+                  width: 220,
+                  height: 220,
+                  fit: BoxFit.cover,
+                ),
+              )
+            else
+              Text(
+                message['message'] ?? '',
+                style: const TextStyle(color: Colors.white, fontSize: 15),
               ),
-            ),
 
             const SizedBox(height: 4),
 
@@ -335,23 +352,16 @@ class _IndividualChatState extends State<IndividualChat> {
               mainAxisSize: MainAxisSize.min,
 
               children: [
-
                 Text(
                   message['time'] ?? '',
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 10,
-                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 10),
                 ),
 
                 if (isMe) ...[
-
                   const SizedBox(width: 4),
 
                   Icon(
-                    message['status'] == 'read'
-                        ? Icons.done_all
-                        : Icons.done,
+                    message['status'] == 'read' ? Icons.done_all : Icons.done,
 
                     size: 15,
 
@@ -371,19 +381,14 @@ class _IndividualChatState extends State<IndividualChat> {
   // Input field
   Widget messageInput() {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 6,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end, // Keeps send button at bottom when text wraps
+        crossAxisAlignment: CrossAxisAlignment.end,
+        // Keeps send button at bottom when text wraps
         children: [
           Expanded(
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 2,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
                 color: colors.form_color,
                 borderRadius: BorderRadius.circular(28),
@@ -393,7 +398,8 @@ class _IndividualChatState extends State<IndividualChat> {
                 children: [
                   IconButton(
                     onPressed: () {},
-                    constraints: const BoxConstraints(), // Removes default 48x48 minimum size
+                    constraints: const BoxConstraints(),
+                    // Removes default 48x48 minimum size
                     padding: const EdgeInsets.all(8),
                     icon: const Icon(
                       Icons.emoji_emotions_outlined,
@@ -406,14 +412,13 @@ class _IndividualChatState extends State<IndividualChat> {
                       controller: messageController,
                       minLines: 1,
                       maxLines: 4,
-                      style: TextStyle(
-                        color: colors.icon_color,
-                      ),
+                      style: TextStyle(color: colors.icon_color),
                       decoration: const InputDecoration(
                         hintText: 'Message',
                         hintStyle: TextStyle(color: Colors.grey),
                         border: InputBorder.none,
-                        isDense: true, // Reduces internal vertical padding
+                        isDense: true,
+                        // Reduces internal vertical padding
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 4,
                           vertical: 10,
@@ -427,15 +432,11 @@ class _IndividualChatState extends State<IndividualChat> {
                     onPressed: () {},
                     constraints: const BoxConstraints(),
                     padding: const EdgeInsets.all(8),
-                    icon: const Icon(
-                      Icons.attach_file,
-                      color: Colors.grey,
-                    ),
+                    icon: const Icon(Icons.attach_file, color: Colors.grey),
                   ),
 
                   IconButton(
-                    onPressed: () {},
-                    constraints: const BoxConstraints(),
+                    onPressed: openChatCamera,
                     padding: const EdgeInsets.all(8),
                     icon: const Icon(
                       Icons.camera_alt_outlined,
@@ -454,11 +455,7 @@ class _IndividualChatState extends State<IndividualChat> {
             backgroundColor: Colors.green,
             child: IconButton(
               onPressed: sendMessage,
-              icon: const Icon(
-                Icons.send,
-                color: Colors.white,
-                size: 20,
-              ),
+              icon: const Icon(Icons.send, color: Colors.white, size: 20),
             ),
           ),
         ],

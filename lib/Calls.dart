@@ -21,6 +21,7 @@ class _CallsState extends State<Calls> {
     _searchController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -42,45 +43,53 @@ class _CallsState extends State<Calls> {
                         height: 45,
                         child: _isSearching
                             ? TextField(
-                          controller: _searchController,
-                          autofocus: true,
-                          style: const TextStyle(color: Colors.white),
-                          onChanged: (value) {
-                            setState(() {
-                              _searchQuery = value;
-                            });
-                          },
-                          decoration: InputDecoration(
-                            hintText: "Name,number,@username",
-                            hintStyle: const TextStyle(color:WhatsAppColors.greyTextAndTicks),
-                            prefixIcon:IconButton(onPressed: () {
-                              setState(() {
-                                _isSearching = false;
-                                _searchQuery = "";
-                                _searchController.clear();
-                              });
-                            }, icon:Icon(Icons.arrow_back_outlined,color:colors.icon_color,)) ,
-                            //const Icon(Icons.search, color: Colors.white),
-                            contentPadding: EdgeInsets.zero,
-                            filled: true,
-                            fillColor: colors.form_color,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(25),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                        )
+                                controller: _searchController,
+                                autofocus: true,
+                                style: const TextStyle(color: Colors.white),
+                                onChanged: (value) {
+                                  setState(() {
+                                    _searchQuery = value;
+                                  });
+                                },
+                                decoration: InputDecoration(
+                                  hintText: "Name,number,@username",
+                                  hintStyle: const TextStyle(
+                                    color: WhatsAppColors.greyTextAndTicks,
+                                  ),
+                                  prefixIcon: IconButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        _isSearching = false;
+                                        _searchQuery = "";
+                                        _searchController.clear();
+                                      });
+                                    },
+                                    icon: Icon(
+                                      Icons.arrow_back_outlined,
+                                      color: colors.icon_color,
+                                    ),
+                                  ),
+                                  //const Icon(Icons.search, color: Colors.white),
+                                  contentPadding: EdgeInsets.zero,
+                                  filled: true,
+                                  fillColor: colors.form_color,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(25),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                ),
+                              )
                             : Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            "Calls",
-                            style: TextStyle(
-                              color: colors.heading_color,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 24,
-                            ),
-                          ),
-                        ),
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  "Calls",
+                                  style: TextStyle(
+                                    color: colors.heading_color,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 24,
+                                  ),
+                                ),
+                              ),
                       ),
                     ),
                     if (!_isSearching) ...[
@@ -90,16 +99,23 @@ class _CallsState extends State<Calls> {
                         });
                       }),
                       PopupMenuButton<String>(
-                        color: colors.bg_color,iconColor: colors.icon_color,
+                        color: colors.bg_color,
+                        iconColor: colors.icon_color,
                         onSelected: (value) => context.push(value),
                         itemBuilder: (context) => [
                           PopupMenuItem(
                             value: 'Refresh contacts',
-                            child: Text('Clear call log',style: TextStyle(color: colors.icon_color),),
+                            child: Text(
+                              'Clear call log',
+                              style: TextStyle(color: colors.icon_color),
+                            ),
                           ),
                           PopupMenuItem(
                             value: 'Refresh contacts',
-                            child: Text('Scheduled calls',style: TextStyle(color: colors.icon_color),),
+                            child: Text(
+                              'Scheduled calls',
+                              style: TextStyle(color: colors.icon_color),
+                            ),
                           ),
                           PopupMenuItem(
                             value: RoutePaths.Events,
@@ -110,27 +126,34 @@ class _CallsState extends State<Calls> {
                           ),
                           PopupMenuItem(
                             value: RoutePaths.settings,
-                            child: Text('Settings',style: TextStyle(color: colors.icon_color),),
+                            child: Text(
+                              'Settings',
+                              style: TextStyle(color: colors.icon_color),
+                            ),
                           ),
                         ],
                       ),
                     ],
                   ],
-                )
-                ,
+                ),
               ),
             ),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: Row(children: [circbutton(Icons.call,"Call",() {
-
-              },),circbutton(Icons.calendar_month,"Schedule",() {
-
-              },),circbutton(Icons.dialpad,"Keypad",() {
-
-              },),circbutton(Icons.favorite_border_outlined,"Favorites",() {
-
-              },)]),
+              child: Row(
+                children: [
+                  circbutton(Icons.call, "Call", () {
+                    context.push(RoutePaths.SelectCall);
+                  }),
+                  circbutton(Icons.calendar_month, "Schedule", () {}),
+                  circbutton(Icons.dialpad, "Keypad", () {}),
+                  circbutton(
+                    Icons.favorite_border_outlined,
+                    "Favorites",
+                    () {},
+                  ),
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15),
@@ -147,16 +170,18 @@ class _CallsState extends State<Calls> {
                   ),
                 ],
               ),
-            ),Expanded(child: callSec(_searchQuery)),
+            ),
+            Expanded(child: callSec(_searchQuery)),
           ],
         ),
-      ),floatingActionButton: FloatingActionButton(
-      onPressed: () {
-        context.push(RoutePaths.SelectCall);
-      },
-      backgroundColor: WhatsAppColors.primaryGreen,
-      child: Icon(Icons.add_call,color:colors.bg_color,size: 20,),
-    ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          context.push(RoutePaths.SelectCall);
+        },
+        backgroundColor: WhatsAppColors.primaryGreen,
+        child: Icon(Icons.add_call, color: colors.bg_color, size: 20),
+      ),
     );
   }
 }

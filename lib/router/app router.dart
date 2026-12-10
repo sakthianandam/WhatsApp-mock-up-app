@@ -6,6 +6,7 @@ import '../Calls.dart';
 import '../Communities.dart';
 import '../Events.dart';
 import '../Payments.dart';
+import '../Privacy.dart';
 import '../Select Contact.dart';
 import '../Updates.dart';
 import '../callUi.dart';
@@ -60,7 +61,13 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: RoutePaths.homepage,
       name: RouteNames.homepage,
-      builder: (context, state) => const MyHomePage(),
+      builder: (context, state) {
+        final extra = state.extra;
+
+        final int initialIndex = extra is int ? extra : 0;
+
+        return MyHomePage(initialIndex: initialIndex);
+      },
     ),
 
     GoRoute(
@@ -171,7 +178,17 @@ final GoRouter appRouter = GoRouter(
       path: RoutePaths.Events,
       name: RouteNames.Events,
       builder: (context, state) => const Events(),
-    )
+    ),
+    GoRoute(
+      path: RoutePaths.Broadcasts,
+      name: RouteNames.Broadcasts,
+      builder: (context, state) => const Broadcasts(),
+    ),
+    GoRoute(
+      path: RoutePaths.Privacy,
+      name: RouteNames.Privacy,
+      builder: (context, state) => const Privacy(),
+    ),
   ],
   errorBuilder: (context, state) {
     return Scaffold(body: Center(child: Text('Page not found: ${state.uri}')));

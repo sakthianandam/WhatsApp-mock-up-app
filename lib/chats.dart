@@ -247,7 +247,7 @@ class _ChatsState extends State<Chats> {
                     ),
                   ),
                   PopupMenuItem(
-                    value: RoutePaths.settings,
+                    value: RoutePaths.Broadcasts,
                     child: Text(
                       'Broadcast lists',
                       style: TextStyle(color: colors.icon_color),

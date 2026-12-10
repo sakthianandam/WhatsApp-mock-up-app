@@ -21,6 +21,9 @@ class RoutePaths {
   static const LinkedDevicesPage = '/LinkedDevicesPage';
   static const StatusPrivacyPage = '/StatusPrivacyPage';
   static const Events = '/Events';
+  static const Broadcasts = '/Broadcasts';
+  static const Privacy = '/Privacy';
+
 
 
 }
@@ -42,10 +45,13 @@ class RouteNames {
   static const SelectCall = 'SelectCall';
   static const Callui = 'Callui';
   static const newCommunity = 'newCommunity';
-  static const IndividualChat = '/IndividualChat';
-  static const LinkedDevicesPage = '/LinkedDevicesPage';
-  static const StatusPrivacyPage = '/StatusPrivacyPage';
-  static const Events = '/Events';
+  static const IndividualChat = 'IndividualChat';
+  static const LinkedDevicesPage = 'LinkedDevicesPage';
+  static const StatusPrivacyPage = 'StatusPrivacyPage';
+  static const Events = 'Events';
+  static const Broadcasts = 'Broadcasts';
+  static const Privacy = 'Privacy';
+
 
 
 }

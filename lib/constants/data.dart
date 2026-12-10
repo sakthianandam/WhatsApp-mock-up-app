@@ -94,7 +94,7 @@ List<Map<String, dynamic>> contacts = [
   },
   {
     'name': "Henry",
-    'number': "+91 00000 11111",
+    'number': "+91 25364 01235",
     'status': ':)',
     'profile': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRopmTqvf2AyxqLKMV8Dp1wzBf7VjSxEpQCCoopQ_9yKtrtcgRylBcX-Wg&s=10",
     'lastMessage': 'could you send that document.....',
@@ -107,7 +107,7 @@ List<Map<String, dynamic>> contacts = [
   },
   {
     'name': 'Kim Shin',
-    'number': "+91 00000 11111",
+    'number': "+91 56823 12354",
     'status': 'lumos.....',
     'profile': "https://static.wikia.nocookie.net/p__/images/7/72/Goblin04-00018.jpg/revision/latest/scale-to-width-down/1200?cb=20201002133247&path-prefix=protagonist",
     'lastMessage': 'Good night, see you tomorrow',
@@ -120,7 +120,7 @@ List<Map<String, dynamic>> contacts = [
   },
   {
     'name': 'Harry',
-    'number': "+91 00000 11111",
+    'number': "+91 64783 85453",
     'status': '11:11',
     'profile': "",
     'lastMessage': 'avada kedavra',
@@ -191,8 +191,8 @@ Widget getProfileImage({double radius = 25}) {
 
 List<String> cat = ["All", "Unread", "Favorites", "Groups", "+"];
 
-List<Map<String, dynamic>> callHistory = [
-  {
+final ValueNotifier<List<Map<String, dynamic>>> callHistory =
+ValueNotifier<List<Map<String, dynamic>>>([  {
     'number': '+91 00000 11111',
     'callType': 'incoming',
     'isVideo': false,
@@ -210,7 +210,7 @@ List<Map<String, dynamic>> callHistory = [
     'isVideo': false,
     'date': DateTime(2026, 11, 25, 12, 15),
   },
-];
+]);
 
 class CallPerson {
   final String id;
@@ -279,4 +279,20 @@ class CallArgs {
     required this.caller,
     this.isVideo = false,
   });
+}
+void addGroupCallToHistory({
+  required List<CallPerson> participants,
+  required bool isVideo,
+}) {
+  callHistory.value = [
+    {
+      'participants': participants,
+      'number': participants.first.number,
+      'callType': 'outgoing',
+      'date': DateTime.now(),
+      'isVideo': isVideo,
+      'isGroup': participants.length > 1,
+    },
+    ...callHistory.value,
+  ];
 }

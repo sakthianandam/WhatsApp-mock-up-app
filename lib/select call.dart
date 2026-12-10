@@ -71,9 +71,14 @@ class _SelectCallState extends State<SelectCall> {
 
     if (chosen.isEmpty) return;
 
+    addGroupCallToHistory(
+      participants: chosen,
+      isVideo: isVideo,
+    );
+
     final me = CallPerson.fromCurrentUser(user.value);
 
-    context.push(
+    context.pushReplacement(
       RoutePaths.Callui,
       extra: CallArgs(
         participants: chosen,
@@ -82,7 +87,6 @@ class _SelectCallState extends State<SelectCall> {
       ),
     );
   }
-
   Widget _avatar(
       CallPerson person, {
         required double radius,

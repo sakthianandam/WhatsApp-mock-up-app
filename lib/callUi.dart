@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:whats_app/constants/Colors.dart';
 import 'package:whats_app/constants/widgets.dart';
+import 'package:whats_app/router/route%20name,path.dart';
 
 import 'constants/data.dart';
 
@@ -121,7 +122,7 @@ class _CalluiState extends State<Callui> {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          leading: iconbutton(Icons.keyboard_arrow_down, () => context.pop()),
+          leading: iconbutton(Icons.keyboard_arrow_down, (){}),
           centerTitle: true,
           title: Row(
             mainAxisSize: MainAxisSize.min,
@@ -187,9 +188,9 @@ class _CalluiState extends State<Callui> {
                         fontSize: 15,fontWeight: FontWeight.bold
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(height: 12,),
                   _avatar(person, radius: 65, iconSize: 80),
-                  const Spacer(flex: 2),
+                  const Spacer(),
 
                 ],
               ),
@@ -243,7 +244,7 @@ class _CalluiState extends State<Callui> {
                     child: Icon(isMuted ? Icons.mic_off : Icons.mic, size: 26,),
                   ),
                   ElevatedButton(
-                    onPressed: () => context.pop(),
+                    onPressed: () => context.pushReplacement(RoutePaths.homepage,extra: 3),
                     style: ElevatedButton.styleFrom(
                       shape: const CircleBorder(),
                       padding: const EdgeInsets.all(18),

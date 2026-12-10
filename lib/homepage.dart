@@ -1,3 +1,4 @@
+
 import 'package:whats_app/Calls.dart';
 import 'package:whats_app/Communities.dart';
 import 'package:whats_app/chats.dart';
@@ -6,17 +7,20 @@ import 'package:flutter/material.dart';
 
 import 'constants/Colors.dart';
 
-
-
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key});
+  final int initialIndex;
+
+  const MyHomePage({
+    super.key,
+    this.initialIndex = 0,
+  });
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
-class _MyHomePageState extends State<MyHomePage> {
 
-  int select = 0;
+class _MyHomePageState extends State<MyHomePage> {
+  late int select;
 
   final List<Widget> screens = [
     Chats(),
@@ -38,6 +42,12 @@ class _MyHomePageState extends State<MyHomePage> {
     "Communities",
     "Calls",
   ];
+  @override
+  void initState() {
+    super.initState();
+
+    select = widget.initialIndex.clamp(0, 3);
+  }
 
   @override
   Widget build(BuildContext context) {

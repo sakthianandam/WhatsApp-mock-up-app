@@ -190,7 +190,9 @@ class _SettingsState extends State<Settings> {
                 icon: Icons.lock_outline,
                 title: 'Privacy',
                 subtitle: "blocked accounts,disappearing messages",
-                onTap: () {},
+                onTap: () {
+                  context.push(RoutePaths.Privacy);
+                },
               ),
               buildSettingTile(
                 icon: Icons.portrait_outlined,
@@ -216,13 +218,18 @@ class _SettingsState extends State<Settings> {
                 icon: Icons.cell_tower_rounded,
                 title: 'Broadcast',
                 subtitle: "manage lists and send broadcasts",
-                onTap: () {},
+                onTap: () {
+                  context.push(RoutePaths.Broadcasts);
+                },
               ),
               buildSettingTile(
                 icon: Icons.calendar_month_outlined,
                 title: 'Events',
                 subtitle: 'View and manage events',
-                onTap: () {},
+                onTap: () {
+                  context.push(RoutePaths.Events);
+
+                },
               ),
               buildSettingTile(
                 icon: Icons.notifications_none_outlined,
@@ -278,6 +285,7 @@ class _SettingsState extends State<Settings> {
               ),
               buildSectionTitle("Also from Meta"),
               SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -285,7 +293,7 @@ class _SettingsState extends State<Settings> {
                     circbutton(Icons.facebook_outlined, "facebook", () {}),
                     circbutton(Icons.loop, "Threads", () {}),
                   ],
-                ),scrollDirection: Axis.horizontal,
+                ),
               ),
             ]),
           ),
